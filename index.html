@@ -2368,10 +2368,11 @@
     }
 
     /* Page 6 Chimera Family Achievement Modal ("合成獸大家庭") */
-    #chimera-ach-modal {
+    #chimera-ach-modal,
+    #witness-ach-modal {
       position: fixed;
       inset: 0;
-      z-index: 255;
+      z-index: 1050;
       display: none;
       align-items: center;
       justify-content: center;
@@ -2381,7 +2382,8 @@
       -webkit-backdrop-filter: blur(14px);
     }
 
-    #chimera-ach-modal.is-open {
+    #chimera-ach-modal.is-open,
+    #witness-ach-modal.is-open {
       display: flex;
     }
 
@@ -2980,6 +2982,13 @@
     #page-credits.is-open ~ #credits-bgm-bar,
     #page-credits.is-open ~ #credits-play-btn {
       pointer-events: auto;
+    }
+
+    /* Keep Page 7's BGM bar visible & interactive on Page 8 (top-right, cleanly left of the trophy button) */
+    #page-wireframe.is-open ~ #credits-bgm-bar {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 999;
     }
 
     #credits-back-btn {
@@ -3759,6 +3768,13 @@
       padding: 40px 16px;
     }
 
+    .credits-fin-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+    }
+
     .credits-fin-char {
       font-family: var(--font-wenkai);
       font-size: clamp(56px, 14vw, 96px);
@@ -3772,17 +3788,293 @@
       filter: drop-shadow(0 0 26px rgba(253, 224, 71, 0.45)) drop-shadow(0 6px 24px rgba(244, 114, 182, 0.35));
     }
 
-    #credits-replay-all-btn {
+    .credits-fin-qmark {
+      position: absolute;
+      left: 100%;
+      top: 0;
+      margin-left: 0.02em;
+      font-family: var(--font-wenkai);
+      font-size: clamp(56px, 14vw, 96px);
+      font-weight: 700;
+      background: linear-gradient(135deg, #fde047 0%, #f472b6 55%, #c084fc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 24px rgba(253, 224, 71, 0.55)) blur(6px);
+      opacity: 0;
+      transform: translate3d(-10px, 4px, 0) scale(0.76);
+      pointer-events: none;
+      user-select: none;
+      transition:
+        opacity 1.1s ease,
+        transform 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 1.1s ease;
+    }
+
+    .credits-fin-qmark.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: drop-shadow(0 0 28px rgba(253, 224, 71, 0.62)) drop-shadow(0 6px 24px rgba(244, 114, 182, 0.42)) blur(0px);
+    }
+
+    #credits-easter-egg-btn {
       opacity: 0;
       transform: translateY(14px);
       pointer-events: none;
       transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
     }
 
-    #credits-replay-all-btn.is-visible {
+    #credits-easter-egg-btn.is-visible {
       opacity: 1;
       transform: translateY(0);
       pointer-events: auto;
+    }
+
+    #credits-easter-egg-btn {
+      background: linear-gradient(135deg, rgba(253, 224, 71, 0.22), rgba(236, 72, 153, 0.28), rgba(139, 92, 246, 0.28));
+      border: 1.5px solid rgba(253, 224, 71, 0.72);
+      box-shadow: 0 0 24px rgba(253, 224, 71, 0.42), 0 0 42px rgba(244, 114, 182, 0.32), 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    #credits-easter-egg-btn:hover {
+      filter: brightness(1.16);
+      box-shadow: 0 0 34px rgba(253, 224, 71, 0.75), 0 0 56px rgba(244, 114, 182, 0.5);
+    }
+
+    /* ==================== PAGE 8: PERSPECTIVE WIREFRAME ART (MINIMALIST DUAL-VIEW 3D) ==================== */
+    #page-wireframe {
+      position: fixed;
+      inset: 0;
+      z-index: 235;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(46, 22, 92, 0.38) 0%, transparent 58%),
+        radial-gradient(ellipse at 20% 80%, rgba(14, 165, 233, 0.12) 0%, transparent 52%),
+        linear-gradient(180deg, #030510 0%, #070a1d 55%, #03040c 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.65s ease;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    #page-wireframe.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #wireframe-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #wireframe-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Bottom-Left Dock on Page 8: View 1-4 + 3 Colors & Back to Page 7 (fixed left: 20px; bottom: 20px; z-index: 999; avoids bottom-right watermark) */
+    .wf-bottom-left-dock {
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      max-width: calc(100vw - 92px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    #page-wireframe.is-open .wf-bottom-left-dock {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .wf-minimal-bar {
+      padding: 9px 14px;
+      border-radius: 9999px;
+      background: rgba(10, 14, 34, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.62), 0 0 22px rgba(139, 92, 246, 0.18);
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .wf-bottom-left-dock {
+        left: 14px;
+        bottom: 16px;
+        gap: 8px;
+        max-width: calc(100vw - 76px);
+      }
+      .wf-minimal-bar {
+        border-radius: 18px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      .wf-btn {
+        padding: 6px 10px;
+        font-size: 11px;
+      }
+    }
+
+    .wf-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #wf-back-p7-btn,
+    #wf-replay-site-btn {
+      padding: 8px 15px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fef3c7;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(253, 224, 71, 0.42);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 16px rgba(253, 224, 71, 0.16);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    #wf-replay-site-btn {
+      color: #fce7f3;
+      border-color: rgba(244, 114, 182, 0.48);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 16px rgba(244, 114, 182, 0.18);
+    }
+
+    #wf-back-p7-btn:hover {
+      background: rgba(253, 224, 71, 0.22);
+      border-color: rgba(253, 224, 71, 0.82);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 22px rgba(253, 224, 71, 0.35);
+    }
+
+    #wf-replay-site-btn:hover {
+      background: rgba(244, 114, 182, 0.24);
+      border-color: rgba(244, 114, 182, 0.85);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 22px rgba(244, 114, 182, 0.38);
+    }
+
+    #wf-back-p7-btn:active,
+    #wf-replay-site-btn:active {
+      transform: scale(0.95);
+    }
+
+    .wf-btn {
+      padding: 6px 13px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #f1f5f9;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .wf-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(253, 224, 71, 0.65);
+    }
+
+    .wf-btn:active {
+      transform: scale(0.94);
+    }
+
+    .wf-btn.is-active {
+      background: linear-gradient(135deg, rgba(253, 224, 71, 0.3), rgba(244, 114, 182, 0.28));
+      border-color: rgba(253, 224, 71, 0.85);
+      color: #fef9c3;
+      box-shadow: 0 0 14px rgba(253, 224, 71, 0.38);
+    }
+
+    /* Frameless Floating View Caption directly on Page 8 backdrop (alternates Left/Right by view; avoids center 3D model, trophy & bottom-left dock) */
+    #wf-view-caption {
+      position: fixed;
+      top: 46%;
+      transform: translateY(-50%);
+      z-index: 998;
+      max-width: min(330px, 27vw);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    #wf-view-caption.side-right {
+      right: clamp(24px, 3.6vw, 56px);
+      left: auto;
+      text-align: right;
+    }
+
+    #wf-view-caption.side-left {
+      left: clamp(24px, 3.6vw, 56px);
+      right: auto;
+      text-align: left;
+    }
+
+    #wf-caption-text {
+      margin: 0;
+      font-family: var(--font-wenkai);
+      font-size: clamp(1.45rem, 2.2vw, 2.15rem);
+      font-weight: 800;
+      line-height: 1.46;
+      letter-spacing: 0.04em;
+      color: #f8fafc;
+      text-shadow:
+        0 4px 20px rgba(0, 0, 0, 0.88),
+        0 0 26px var(--wf-accent-glow, rgba(226, 232, 240, 0.45)),
+        0 0 8px var(--wf-accent-glow, rgba(226, 232, 240, 0.3));
+      text-wrap: balance;
+      word-break: break-word;
+      opacity: 0;
+      transform: translate3d(24px, 0, 0);
+      filter: blur(6px);
+      will-change: opacity, transform, filter;
+    }
+
+    #wf-caption-text.is-long {
+      font-size: clamp(1.28rem, 1.85vw, 1.88rem);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 768px) {
+      #wf-view-caption {
+        top: 82px;
+        transform: none;
+        max-width: min(310px, calc(100vw - 36px));
+      }
+      #wf-view-caption.side-right {
+        right: 18px;
+      }
+      #wf-view-caption.side-left {
+        left: 18px;
+      }
+      #wf-caption-text {
+        font-size: clamp(1.22rem, 4.8vw, 1.58rem);
+        line-height: 1.45;
+      }
+      #wf-caption-text.is-long {
+        font-size: clamp(1.1rem, 4.2vw, 1.4rem);
+      }
     }
   </style>
 </head>
@@ -4757,11 +5049,53 @@
         <div class="credits-closing-friend"><span class="credits-closing-friend-text">Antigravity</span><span class="emoji-native">😭😭</span></div>
       </div>
 
-      <!-- Centered Final Sign-off -->
+      <!-- Centered Final Sign-off ("完" -> 2s -> "？" -> "彩蛋") -->
       <div class="credits-end-stage">
-        <div class="credits-fin-char">完</div>
-        <button id="credits-replay-all-btn" type="button" class="glass-panel px-6 py-3 rounded-full text-xs sm:text-sm font-bold text-amber-100 border border-amber-300/45 hover:bg-white/15 active:scale-95 transition shadow-xl">
-          🎁 重新體驗生日驚喜（返回第一頁）
+        <div class="credits-fin-wrap">
+          <span class="credits-fin-char">完</span><span id="credits-fin-qmark" class="credits-fin-qmark" aria-hidden="true">？</span>
+        </div>
+        <div class="flex flex-col items-center gap-3.5">
+          <button id="credits-easter-egg-btn" type="button" class="px-8 py-3 rounded-full text-sm sm:text-base font-black text-amber-100 tracking-widest active:scale-95 transition inline-flex items-center gap-2">
+            <span class="emoji-native">✨</span>
+            <span>彩蛋</span>
+            <span class="emoji-native">✨</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 8: PERSPECTIVE WIREFRAME ART (MINIMALIST 360° 3D PURE-LINE SCULPTURE) ==================== -->
+  <section id="page-wireframe" aria-label="360° 純線條 3D 模型" aria-hidden="true">
+    <canvas id="wireframe-canvas"></canvas>
+
+    <!-- Frameless Floating View Caption directly on backdrop (Left/Right per view, dissolves when leaving) -->
+    <aside id="wf-view-caption" class="side-right" aria-live="polite">
+      <p id="wf-caption-text">經典黑框馬尾eching</p>
+    </aside>
+
+    <!-- Bottom-Left Dock: View 1–4 Controls + Dedicated Back-to-Page-7 Button -->
+    <div class="wf-bottom-left-dock">
+      <div class="wf-minimal-bar" role="region" aria-label="3D 線條模型視角切換列">
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="視角 1 至 4 切換">
+          <button id="wf-view1-btn" type="button" class="wf-btn is-active" data-wf-view="1">視角 1</button>
+          <button id="wf-view2-btn" type="button" class="wf-btn" data-wf-view="2">視角 2</button>
+          <button id="wf-view3-btn" type="button" class="wf-btn" data-wf-view="3">視角 3</button>
+          <button id="wf-view4-btn" type="button" class="wf-btn" data-wf-view="4">視角 4</button>
+        </div>
+      </div>
+
+      <div class="wf-action-row">
+        <button id="wf-back-p7-btn" type="button" aria-label="返回第七頁">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+          <span>返回第七頁</span>
+        </button>
+
+        <button id="wf-replay-site-btn" type="button" aria-label="睇多次呢個網站">
+          <span class="emoji-native">🎁</span>
+          <span>睇多次呢個網站</span>
         </button>
       </div>
     </div>
@@ -4828,7 +5162,7 @@
       </div>
 
       <p class="text-sm sm:text-base text-pink-100/95 font-bold tracking-wide mb-5 leading-relaxed" style="font-family: var(--font-wenkai);">
-        快啲試晒呢個網網站每一個功能
+        快啲試晒呢個網站每一個功能
       </p>
 
       <button id="stage-secret-close-btn" type="button" class="w-full py-2.5 px-6 rounded-full text-sm font-black text-white bg-gradient-to-r from-amber-400 via-pink-500 to-purple-500 hover:brightness-110 active:scale-95 transition shadow-lg">
@@ -4876,6 +5210,45 @@
     </div>
   </div>
 
+  <!-- ==================== PAGE 8 WITNESS ACHIEVEMENT MODAL ("見證者" [image 19]) ==================== -->
+  <div id="witness-ach-modal" role="dialog" aria-modal="true" aria-label="見證者成就彈窗" aria-hidden="true">
+    <div class="opening-luck-card">
+      <button id="witness-ach-close-x" type="button" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition" aria-label="關閉彈窗">
+        ✕
+      </button>
+
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/60 text-[11px] font-black text-amber-200 tracking-widest mb-3">
+        <span>✨</span>
+        <span>獲得成就</span>
+        <span>✨</span>
+      </div>
+
+      <h3 class="text-2xl sm:text-3xl font-black text-amber-100 tracking-wide mb-4 drop-shadow-[0_0_18px_rgba(253,224,71,0.8)]">
+        <span class="emoji-native">✨</span> 見證者 <span class="emoji-native">✨</span>
+      </h3>
+
+      <!-- ===== [image 19] 成就「見證者」圖片替換位置（優先讀取 image 19.jpg，後備 image 19.png） ===== -->
+      <div class="opening-luck-img-frame">
+        <div class="opening-luck-img-inner">
+          <img
+            id="witness-ach-img"
+            src="./image%2019.jpg"
+            onerror="if(!this.dataset.t1){this.dataset.t1='1';this.src='./image%2019.png';}else if(!this.dataset.t2){this.dataset.t2='1';this.src='./image_19.jpg';}else if(!this.dataset.t3){this.dataset.t3='1';this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22280%22 height=%22280%22 viewBox=%220 0 280 280%22%3E%3Cdefs%3E%3ClinearGradient id=%22wt%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%25%22 stop-color=%22%23f472b6%22/%3E%3Cstop offset=%22100%25%22 stop-color=%22%23fde047%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22280%22 height=%22280%22 fill=%22url(%23wt)%22/%3E%3Ctext x=%22140%22 y=%22138%22 text-anchor=%22middle%22 font-size=%2264%22%3E%E2%9C%A8%3C/text%3E%3Ctext x=%22140%22 y=%22192%22 text-anchor=%22middle%22 fill=%22%23ffffff%22 font-family=%22sans-serif%22 font-size=%2218%22 font-weight=%22bold%22%3E%5Bimage%2019%5D%3C/text%3E%3C/svg%3E';}"
+            alt="見證者成就圖片 [image 19]"
+          />
+        </div>
+      </div>
+
+      <p class="text-sm sm:text-base text-amber-100/95 font-bold tracking-wide mb-5 leading-relaxed" style="font-family: var(--font-wenkai);">
+        睇完我整嘅成個網站了<span class="emoji-native">✌🏻</span>
+      </p>
+
+      <button id="witness-ach-close-btn" type="button" class="w-full py-2.5 px-6 rounded-full text-sm font-black text-amber-950 bg-gradient-to-r from-amber-300 via-yellow-300 to-amber-400 hover:brightness-110 active:scale-95 transition shadow-[0_0_22px_rgba(253,224,71,0.5)]">
+        收下成就 ✨
+      </button>
+    </div>
+  </div>
+
   <!-- ==================== PAGE 1 OPENING ACHIEVEMENT MODAL ("歐皇運氣") ==================== -->
   <div id="opening-luck-modal" role="dialog" aria-modal="true" aria-label="歐皇運氣成就彈窗" aria-hidden="true">
     <div class="opening-luck-card">
@@ -4906,7 +5279,7 @@
       </div>
 
       <p class="text-sm sm:text-base text-amber-100/95 font-bold tracking-wide mb-5 leading-relaxed" style="font-family: 'LXGW WenKai TC', serif;">
-        居然喺lhm個詭異網頁度抽到我
+        居然喺lhm個詭異網站度抽到我
       </p>
 
       <button id="opening-luck-close-btn" type="button" class="w-full py-2.5 px-6 rounded-full text-sm font-black text-amber-950 bg-gradient-to-r from-amber-300 via-yellow-300 to-amber-400 hover:brightness-110 active:scale-95 transition shadow-[0_0_22px_rgba(253,224,71,0.5)]">
@@ -4975,52 +5348,12 @@
           <span>⚡</span>
           <span>DEV / TEST SHORTCUT</span>
         </div>
-        <h3 class="text-lg sm:text-xl font-black text-white">頁面快速跳轉選單（第 2–7 頁）</h3>
-        <p class="text-[11px] text-slate-300/80 mt-0.5">點擊即可直接跳至指定頁面或隱藏彩蛋狀態</p>
+        <h3 class="text-lg sm:text-xl font-black text-white">全站功能測試面板（第 1–8 頁＋彩蛋／成就）</h3>
+        <p class="text-[11px] text-slate-300/80 mt-0.5">集中配置清單（TEST_MENU_ITEMS）：一鍵跳轉任意頁面或觸發彩蛋成就</p>
       </div>
 
-      <div class="space-y-2 mb-4">
-        <button type="button" class="quick-jump-btn" data-jump-target="page2">
-          <span>🎈 第 2 頁｜反重力互動舞台</span>
-          <span class="text-[11px] text-amber-200/85">前往 →</span>
-        </button>
-        <button type="button" class="quick-jump-btn is-egg" data-jump-target="page2-secret">
-          <span>🏆 第 2 頁彩蛋｜隱藏成就「咁俾面啊」</span>
-          <span class="text-[11px] text-pink-200">彩蛋 →</span>
-        </button>
-        <button type="button" class="quick-jump-btn" data-jump-target="page3">
-          <span>🧩 第 3 頁｜Block Blast 8×8 小遊戲</span>
-          <span class="text-[11px] text-amber-200/85">前往 →</span>
-        </button>
-        <button type="button" class="quick-jump-btn is-egg" data-jump-target="page3-glitch">
-          <span>💥 第 3 頁彩蛋｜Block Blast 崩壞隱藏成就</span>
-          <span class="text-[11px] text-pink-200">彩蛋 →</span>
-        </button>
-        <button type="button" class="quick-jump-btn" data-jump-target="page4">
-          <span>🎀 第 4 頁｜回憶牆絲帶時間軸（含 BGM）</span>
-          <span class="text-[11px] text-amber-200/85">前往 →</span>
-        </button>
-        <button type="button" class="quick-jump-btn" data-jump-target="page5">
-          <span>🎙️ 第 5 頁｜語音祝福頁面</span>
-          <span class="text-[11px] text-amber-200/85">前往 →</span>
-        </button>
-        <button type="button" class="quick-jump-btn is-egg" data-jump-target="page5-cannon">
-          <span>🎉 第 5 頁轉場｜雙禮花炮 → 第 6 頁</span>
-          <span class="text-[11px] text-pink-200">特效 →</span>
-        </button>
-        <button type="button" class="quick-jump-btn" data-jump-target="page6">
-          <span>📜 第 6 頁｜5×5 人物版 2048（含 BGM）</span>
-          <span class="text-[11px] text-amber-200/85">前往 →</span>
-        </button>
-        <button type="button" class="quick-jump-btn is-egg" data-jump-target="page6-quyuan">
-          <span>👑 第 6 頁彩蛋｜合成「屈原」彈窗</span>
-          <span class="text-[11px] text-pink-200">彩蛋 →</span>
-        </button>
-        <button type="button" class="quick-jump-btn" data-jump-target="page7">
-          <span>🎬 第 7 頁｜電影謝幕人員名單（含 BGM）</span>
-          <span class="text-[11px] text-amber-200/85">前往 →</span>
-        </button>
-      </div>
+      <!-- Dynamically rendered from centralized TEST_MENU_ITEMS array in JS -->
+      <div id="quick-jump-list" class="space-y-2 mb-4"></div>
 
       <button id="quick-jump-close-btn" type="button" class="w-full py-2.5 rounded-full text-xs sm:text-sm font-bold text-slate-200 bg-white/10 hover:bg-white/20 border border-white/15 active:scale-95 transition">
         關閉選單
@@ -5054,16 +5387,16 @@
           <span>ACHIEVEMENTS</span>
         </div>
         <h3 class="text-xl sm:text-2xl font-black text-white">生日隱藏成就圖鑑</h3>
-        <p id="ach-progress-label" class="text-xs text-amber-200/90 font-bold mt-1">已解鎖 1 / 4 個成就</p>
+        <p id="ach-progress-label" class="text-xs text-amber-200/90 font-bold mt-1">已解鎖 1 / 5 個成就</p>
       </div>
 
-      <!-- 3 Achievement Cards (Rendered dynamically with silhouette/question-mark for locked items) -->
+      <!-- 5 Achievement Cards (Rendered dynamically with silhouette/question-mark for locked items) -->
       <div id="ach-list-container" class="space-y-2.5 mb-5"></div>
 
-      <!-- Teaser shown while < 4 unlocked -->
+      <!-- Teaser shown while < 5 unlocked -->
       <div id="ach-locked-teaser" class="rounded-2xl bg-slate-950/75 border border-white/10 px-4 py-3 text-center mb-4">
         <p class="text-xs text-slate-400 font-bold">
-          <span class="emoji-native">🔒</span> 集齊全部 4 個成就，即解鎖限定終極獎勵！
+          <span class="emoji-native">🔒</span> 集齊全部 5 個成就，即解鎖限定終極獎勵！
         </p>
       </div>
 
@@ -6033,7 +6366,10 @@
         }, 380);
 
         setTimeout(() => {
-          entranceOverlay.remove();
+          if (hasOpenedGift && entranceOverlay) {
+            entranceOverlay.style.display = 'none';
+            entranceOverlay.setAttribute('aria-hidden', 'true');
+          }
         }, 1300);
       }
 
@@ -9768,18 +10104,41 @@
       const creditsPlayBtn = document.getElementById('credits-play-btn');
       const creditsPlayIcon = document.getElementById('credits-play-icon');
       const creditsPlayLabel = document.getElementById('credits-play-label');
-      const creditsReplayAllBtn = document.getElementById('credits-replay-all-btn');
+      const creditsFinQmark = document.getElementById('credits-fin-qmark');
+      const creditsEasterEggBtn = document.getElementById('credits-easter-egg-btn');
 
       let creditsIsOpen = false;
       let quyuanZoomRunning = false;
       let creditsAutoScrolling = false;
       let creditsReachedEnd = false;
       let creditsEndCelebrated = false;
+      let creditsFinaleSequenceRunning = false;
+      let creditsQmarkTimer = null;
+      let creditsEggTimer = null;
       let creditsRafId = null;
       let creditsStartTimer = null;
       let creditsLastTs = 0;
       let creditsFloatY = 0;
       const CREDITS_SCROLL_SPEED = 52; // px per second — smooth cinema pace
+
+      function resetCreditsFinaleReveal() {
+        creditsFinaleSequenceRunning = false;
+        if (creditsQmarkTimer) {
+          clearTimeout(creditsQmarkTimer);
+          creditsQmarkTimer = null;
+        }
+        if (creditsEggTimer) {
+          clearTimeout(creditsEggTimer);
+          creditsEggTimer = null;
+        }
+        if (creditsFinQmark) {
+          creditsFinQmark.classList.remove('is-visible');
+          creditsFinQmark.setAttribute('aria-hidden', 'true');
+        }
+        if (creditsEasterEggBtn) {
+          creditsEasterEggBtn.classList.remove('is-visible');
+        }
+      }
 
       function syncCreditsPlayBtn() {
         if (creditsReachedEnd) {
@@ -9810,7 +10169,28 @@
       function handleCreditsEndReached() {
         creditsReachedEnd = true;
         stopCreditsAutoScroll();
-        creditsReplayAllBtn.classList.add('is-visible');
+
+        // 抵達最底後依序觸發：等待 2 秒 -> 「完」旁緩慢浮現「？」 -> 「？」淡入完成後再延遲 650ms 顯示「彩蛋」
+        if (!creditsFinaleSequenceRunning) {
+          creditsFinaleSequenceRunning = true;
+          creditsQmarkTimer = setTimeout(() => {
+            creditsQmarkTimer = null;
+            if (!creditsIsOpen || !creditsReachedEnd) return;
+            if (creditsFinQmark) {
+              creditsFinQmark.classList.add('is-visible');
+              creditsFinQmark.setAttribute('aria-hidden', 'false');
+            }
+            // 「？」淡入動畫約 1100ms，完成後再停頓 650ms（共 1750ms）顯示「彩蛋」按鈕
+            creditsEggTimer = setTimeout(() => {
+              creditsEggTimer = null;
+              if (!creditsIsOpen || !creditsReachedEnd) return;
+              if (creditsEasterEggBtn) {
+                creditsEasterEggBtn.classList.add('is-visible');
+              }
+            }, 1750);
+          }, 2000);
+        }
+
         if (!creditsEndCelebrated) {
           creditsEndCelebrated = true;
           if (typeof confetti === 'function') {
@@ -9878,7 +10258,7 @@
         creditsReachedEnd = false;
         creditsEndCelebrated = false;
         creditsFloatY = 0;
-        creditsReplayAllBtn.classList.remove('is-visible');
+        resetCreditsFinaleReveal();
         resetCreditCircleReveals();
         pageCreditsEl.scrollTop = 0;
         pageCreditsEl.classList.add('is-open');
@@ -9894,6 +10274,8 @@
       function closeCreditsPage() {
         if (!creditsIsOpen) return;
         stopCreditsAutoScroll();
+        resetCreditsFinaleReveal();
+        creditsReachedEnd = false;
         pauseCreditVideos();
         stopCreditsBgmWithFadeOut(420, true);
         creditsIsOpen = false;
@@ -10009,6 +10391,7 @@
           }
         } else if (creditsReachedEnd && pageCreditsEl.scrollTop < maxScroll - 60) {
           creditsReachedEnd = false;
+          resetCreditsFinaleReveal();
           syncCreditsPlayBtn();
         }
       }, { passive: true });
@@ -10018,7 +10401,7 @@
         playPopSound();
         if (creditsReachedEnd) {
           creditsReachedEnd = false;
-          creditsReplayAllBtn.classList.remove('is-visible');
+          resetCreditsFinaleReveal();
           resetCreditCircleReveals();
           pageCreditsEl.scrollTop = 0;
           creditsFloatY = 0;
@@ -10037,19 +10420,20 @@
         closeCreditsPage();
       });
 
-      // Replay Entire Birthday Experience (Return to Page 1)
-      creditsReplayAllBtn.addEventListener('click', () => {
-        playPopSound();
-        stopCreditsBgmImmediate(true);
-        try { window.scrollTo(0, 0); } catch (_) {}
-        setTimeout(() => {
-          window.location.reload();
-        }, 160);
-      });
+      // Page 7 bottom "✨ 彩蛋 ✨" button -> smooth transition to Page 8 (Perspective Wireframe Art)
+      if (creditsEasterEggBtn) {
+        creditsEasterEggBtn.addEventListener('click', () => {
+          playPopSound();
+          stopCreditsAutoScroll();
+          if (typeof openWireframePage === 'function') {
+            openWireframePage();
+          }
+        });
+      }
 
-      // Escape key closes Page 7 cleanly
+      // Escape key closes Page 7 cleanly (only when Page 8 is not open on top)
       window.addEventListener('keydown', (e) => {
-        if (creditsIsOpen && e.key === 'Escape') {
+        if (creditsIsOpen && !(typeof wfIsOpen !== 'undefined' && wfIsOpen) && e.key === 'Escape') {
           e.preventDefault();
           closeCreditsPage();
         }
@@ -10168,7 +10552,7 @@
       }
 
       function tryUnlockCreditsBgmOnGesture() {
-        if (creditsIsOpen && creditsBgmPendingUnlock && !creditsBgmUserMuted) {
+        if ((creditsIsOpen || (typeof wfIsOpen !== 'undefined' && wfIsOpen)) && creditsBgmPendingUnlock && !creditsBgmUserMuted) {
           startCreditsBgmWithFadeIn(false);
         }
       }
@@ -11091,15 +11475,51 @@
       resetBlockBlast();
       window.addEventListener('resize', resizeBbFxCanvas);
 
-      /* =========================================================
-       * 20. PAGE 1 TRIPLE-CLICK QUICK-JUMP TEST PANEL (PAGES 2 - 7)
-       * ========================================================= */
+      /* =========================================================================
+       * 20. PAGE 1 TRIPLE-CLICK QUICK-JUMP TEST PANEL (CENTRALIZED TEST_MENU_ITEMS)
+       * 【長期維護規範】日後每次新增任何頁面、隱藏互動彩蛋或成就，皆必須同步加入下方
+       * TEST_MENU_ITEMS 陣列，確保測試面板隨時涵蓋全站完整功能！
+       * ========================================================================= */
       const entranceTitleTrigger = document.getElementById('entrance-title-trigger');
       const quickJumpModal = document.getElementById('quick-jump-modal');
+      const quickJumpList = document.getElementById('quick-jump-list');
       const quickJumpCloseX = document.getElementById('quick-jump-close-x');
       const quickJumpCloseBtn = document.getElementById('quick-jump-close-btn');
       const pageGameSection = document.getElementById('page-game');
       let entranceTitleClicks = [];
+
+      const TEST_MENU_ITEMS = [
+        { id: 'page1',            label: '🎁 第 1 頁｜開場禮物盒頁',                                          badge: '前往 →', isEgg: false },
+        { id: 'page1-luck',       label: '🍀 第 1 頁成就｜「歐皇運氣」彈窗＋飛入獎杯動畫',                       badge: '成就 →', isEgg: true  },
+        { id: 'page2',            label: '🎈 第 2 頁｜反重力互動舞台',                                          badge: '前往 →', isEgg: false },
+        { id: 'page2-secret',     label: '🏆 第 2 頁彩蛋｜「咁俾面啊」隱藏成就',                                badge: '成就 →', isEgg: true  },
+        { id: 'page3',            label: '🧩 第 3 頁｜Block Blast 8×8 小遊戲',                                 badge: '前往 →', isEgg: false },
+        { id: 'page3-glitch',     label: '💥 第 3 頁彩蛋｜Block Blast 崩壞／「再沉迷blockblast啊」成就',        badge: '成就 →', isEgg: true  },
+        { id: 'page4',            label: '🎀 第 4 頁｜回憶牆絲帶時間軸（含 BGM）',                               badge: '前往 →', isEgg: false },
+        { id: 'page5',            label: '🎙️ 第 5 頁｜語音祝福頁面（msg1–msg7）',                               badge: '前往 →', isEgg: false },
+        { id: 'page5-cannon',     label: '💧 第 5→6 頁轉場｜雙大炮水靈靈碰撞轉場動畫',                          badge: '特效 →', isEgg: true  },
+        { id: 'page6',            label: '📜 第 6 頁｜5×5 人物版 2048（含 BGM）',                               badge: '前往 →', isEgg: false },
+        { id: 'page6-liaoshuang', label: '👑 第 6 頁彩蛋｜「李傲雙」＋皇冠「陳苡晴」[p611]＋「合成獸大家庭」', badge: '成就 →', isEgg: true  },
+        { id: 'page6-quyuan',     label: '🏆 第 6 頁彩蛋｜合成「屈原」慶祝彈窗',                                badge: '彩蛋 →', isEgg: true  },
+        { id: 'page7',            label: '🎬 第 7 頁｜電影謝幕人員名單（含 BGM）',                               badge: '前往 →', isEgg: false },
+        { id: 'page8',            label: '🧊 第 8 頁彩蛋｜Perspective Wireframe Art（[3d5]／視角2／[3d6]／背面[3d7]）', badge: '彩蛋 →', isEgg: true  },
+        { id: 'page8-witness',    label: '✨ 第 8 頁成就｜看齊 4 視角解鎖「見證者」[image 19]',                    badge: '成就 →', isEgg: true  }
+      ];
+
+      function renderQuickJumpMenu() {
+        if (!quickJumpList) return;
+        quickJumpList.innerHTML = '';
+        TEST_MENU_ITEMS.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `quick-jump-btn${item.isEgg ? ' is-egg' : ''}`;
+          btn.dataset.jumpTarget = item.id;
+          btn.innerHTML = `<span>${item.label}</span><span class="text-[11px] shrink-0 ${item.isEgg ? 'text-pink-200' : 'text-amber-200/85'}">${item.badge}</span>`;
+          btn.addEventListener('click', () => jumpToTestTarget(item.id));
+          quickJumpList.appendChild(btn);
+        });
+      }
+      renderQuickJumpMenu();
 
       function openQuickJumpModal() {
         quickJumpModal.classList.add('is-open');
@@ -11143,8 +11563,10 @@
         closeQuickJumpModal();
         hasOpenedGift = true;
         document.body.classList.remove('entrance-locked');
-        if (entranceOverlay && entranceOverlay.parentNode) {
-          entranceOverlay.remove();
+        if (entranceOverlay) {
+          entranceOverlay.classList.add('is-hiding');
+          entranceOverlay.style.display = 'none';
+          entranceOverlay.setAttribute('aria-hidden', 'true');
         }
         createWalls();
         if (spawnStageItems) {
@@ -11155,6 +11577,17 @@
       function jumpToTestTarget(target) {
         playPopSound();
         switch (target) {
+          case 'page1': {
+            closeQuickJumpModal();
+            break;
+          }
+          case 'page1-luck': {
+            closeQuickJumpModal();
+            openingLuckAbsorbed = false;
+            openingLuckModal.classList.add('is-open');
+            openingLuckModal.setAttribute('aria-hidden', 'false');
+            break;
+          }
           case 'page2': {
             dismissEntranceImmediately(true);
             window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -11208,6 +11641,18 @@
             openThanksPage();
             break;
           }
+          case 'page6-liaoshuang': {
+            dismissEntranceImmediately(false);
+            openThanksPage();
+            setTimeout(() => {
+              // Ensure right-side stickers exist too so 「陳苡晴」[p611] physics knockback is immediately visible
+              unlockG2048Deco(2);
+              unlockG2048Deco(4);
+              unlockG2048Deco(6);
+              spawnTestLiAoShuang();
+            }, 260);
+            break;
+          }
           case 'page6-quyuan': {
             dismissEntranceImmediately(false);
             openThanksPage();
@@ -11219,14 +11664,27 @@
             openCreditsPage();
             break;
           }
+          case 'page8': {
+            dismissEntranceImmediately(false);
+            if (typeof openWireframePage === 'function') {
+              openWireframePage();
+            }
+            break;
+          }
+          case 'page8-witness': {
+            dismissEntranceImmediately(false);
+            if (typeof openWireframePage === 'function') {
+              openWireframePage();
+            }
+            setTimeout(() => {
+              if (typeof triggerWitnessAchievementForTest === 'function') {
+                triggerWitnessAchievementForTest();
+              }
+            }, 260);
+            break;
+          }
         }
       }
-
-      quickJumpModal.querySelectorAll('[data-jump-target]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          jumpToTestTarget(btn.dataset.jumpTarget);
-        });
-      });
 
       /* =========================================================
        * 21. GLOBAL ACHIEVEMENTS SYSTEM (TOP-RIGHT TROPHY + [image 18] REWARD)
@@ -11237,14 +11695,14 @@
           id: 'luck',
           title: '歐皇運氣',
           emoji: '🍀',
-          subtitle: '居然喺lhm個詭異網頁度抽到我',
+          subtitle: '居然喺lhm個詭異網站度抽到我',
           thumbCandidates: ['./2D7BAFCC-3A07-45A9-A90C-6053EE2B55F6.png', './image%2017.png']
         },
         {
           id: 'stage',
           title: '咁俾面啊',
           emoji: '🏆',
-          subtitle: '快啲試晒呢個網網站每一個功能',
+          subtitle: '快啲試晒呢個網站每一個功能',
           thumbCandidates: ['./image-circle-15.png', './image-circle-15.jpg']
         },
         {
@@ -11260,6 +11718,13 @@
           emoji: '👑',
           subtitle: '你估吓cyc去咗邊',
           thumbCandidates: ['./p611.png', './p611.jpg'] // [p611] 成就縮圖替換位置
+        },
+        {
+          id: 'witness',
+          title: '見證者',
+          emoji: '✨',
+          subtitle: '睇完我整嘅成個網站了✌🏻',
+          thumbCandidates: ['./image%2019.jpg', './image%2019.png'] // [image 19] 成就縮圖替換位置
         }
       ];
 
@@ -11556,6 +12021,1214 @@
       // Initial render & persist auto-unlocked Page 1 achievement ('luck')
       persistGlobalAchievements();
       renderGlobalAchievementsModal();
+
+      /* =========================================================================
+       * 22. PAGE 8: PERSPECTIVE WIREFRAME ART (360° 4-VIEW 3D PURE-LINE SCULPTURE)
+       * ========================================================================= */
+      // ===== 頂部集中設定區：四面 360° 精密向量線段資料（正規化座標 0~100，Y 軸向下）=====
+      // 素材對應位置說明：
+      //   - 視角 1（正面  0° / +Z）：[3d5] -> ./3d5.png（DETAIL_VIEW1_POLYLINES）
+      //   - 視角 2（右側 90° / +X）：outline.jpg（DETAIL_VIEW2_POLYLINES，維持原樣不變）
+      //   - 背面  （背面 180° / -Z）：[3d7] -> ./3d7.png（DETAIL_VIEW4_BACK_3D7_POLYLINES）
+      //   - 側面  （左側 270° / -X）：[3d6] -> ./3d6.png（DETAIL_VIEW3_3D6_POLYLINES）
+      const WIREFRAME_SOURCE_MAP = {
+        view1Front: './3d5.png',   // [3d5] 視角 1（0° 正面）替換路徑標記
+        view2Right: './outline.jpg', // 視角 2（90° 右側，保留原有結構）
+        view3Left:  './3d6.png',   // [3d6] 270° 左側元素替換路徑標記
+        view4Back:  './3d7.png'    // [3d7] 180° 背面（-Z 方向）替換路徑標記
+      };
+
+      // ===== [3d5] 視角 1（0° 正面，對應 ./3d5.png）線條資料設定位置 =====
+      const DETAIL_VIEW1_POLYLINES = [
+        [[7.8,38.0], [6.7,39.1], [8.4,43.0], [13.4,50.8], [17.3,53.1], [21.8,60.9], [28.5,66.5], [37.4,70.4], [44.7,72.1], [54.7,71.5], [68.2,65.4], [73.7,61.5]],
+        [[59.2,12.3], [58.7,29.1], [56.4,30.2], [53.1,34.6], [53.1,40.2], [54.2,42.5], [59.2,46.4], [67.6,46.4], [69.8,45.3], [73.7,40.8], [74.3,34.1], [72.1,30.2], [71.5,16.8]],
+        [[29.1,15.1], [27.4,21.2], [28.5,29.1], [30.7,30.2], [30.7,29.1], [32.4,27.9], [39.1,27.9], [43.0,34.1], [42.5,40.2], [38.5,44.1], [33.5,45.3], [27.4,44.7], [23.5,41.3], [22.9,38.0], [24.6,34.1], [29.6,29.1], [30.7,29.1]],
+        [[78.8,39.1], [75.4,59.8], [72.6,62.6], [70.9,69.8], [70.4,81.0], [77.1,89.4], [80.4,90.5]],
+        [[33.0,69.8], [33.5,74.9], [45.8,89.4], [45.8,90.5], [42.5,92.7], [32.4,82.1], [30.7,77.7], [34.1,74.9]],
+        [[81.0,68.2], [80.4,59.8], [82.7,41.3], [82.1,36.9], [84.4,32.4], [84.9,27.4], [84.4,21.8], [81.0,19.0]],
+        [[78.2,85.5], [76.0,80.4], [75.4,69.8], [80.4,45.8], [80.4,39.1], [82.7,36.3]],
+        [[92.7,35.8], [91.1,40.8], [86.6,46.4], [86.0,54.7], [83.8,58.7], [83.8,77.1], [84.4,81.0], [85.5,82.7], [86.6,82.7]],
+        [[60.9,68.2], [61.5,72.1], [58.7,78.2], [49.2,88.8], [49.2,89.9], [52.0,91.1], [54.2,90.5], [56.4,88.3], [63.7,75.4]],
+        [[69.3,6.1], [73.7,8.4], [74.3,10.1], [78.2,12.8], [78.2,14.5], [82.7,17.9], [81.0,19.6], [81.0,18.4], [82.7,17.3], [82.1,34.6], [83.2,35.2]],
+        [[43.0,8.9], [45.3,11.7], [58.7,11.7], [65.9,14.0], [74.9,18.4], [78.2,18.4], [79.3,20.1], [78.8,21.2]],
+        [[84.4,15.1], [86.0,19.0], [86.6,28.5], [84.9,36.9], [83.8,51.4], [81.6,52.0]],
+        [[44.7,8.4], [45.8,7.3], [57.5,7.3], [63.1,8.9], [67.0,7.8], [78.2,14.0], [78.8,15.1]],
+        [[14.0,15.6], [15.1,24.0], [14.0,38.0], [16.2,52.5]],
+        [[50.3,4.5], [49.2,5.6], [34.6,5.6], [26.3,8.4], [22.9,10.1], [22.3,11.7]],
+        [[29.6,77.1], [15.6,89.4], [12.3,93.3], [12.3,95.0], [10.1,94.4]],
+        [[74.3,82.7], [73.7,63.7], [74.9,62.6], [74.9,59.8], [77.7,59.8]],
+        [[77.7,76.5], [80.4,87.7], [83.8,91.6], [82.7,94.4], [86.0,95.5], [87.2,93.3]],
+        [[68.2,25.7], [67.0,12.8], [69.3,11.7], [74.3,15.6], [76.5,16.2]],
+        [[50.8,28.5], [49.2,30.7], [47.5,30.7], [45.3,28.5], [43.6,22.3], [43.6,12.3]],
+        [[44.7,7.3], [34.6,7.8], [24.6,10.6], [23.5,11.7]],
+        [[83.8,83.2], [81.6,84.4], [80.4,81.6], [80.4,65.9]],
+        [[69.8,65.9], [68.7,69.3], [68.7,75.4], [69.8,79.9], [71.5,81.6], [70.9,82.7], [69.8,82.1], [70.4,80.4]],
+        [[77.1,33.0], [76.5,14.5], [78.2,12.8]],
+        [[41.9,8.4], [44.7,10.6], [47.5,26.3]],
+        [[54.2,25.7], [53.1,15.6], [50.3,7.3]],
+        [[63.1,33.0], [64.2,32.4], [66.5,34.1], [66.5,36.9], [64.8,39.1], [62.6,39.1], [61.5,36.9], [61.5,34.6], [63.1,33.0]],
+        [[17.9,10.1], [18.4,14.0], [19.6,15.1], [22.3,11.7], [30.7,14.0]],
+        [[24.0,32.4], [21.8,32.4], [20.7,26.8], [19.6,25.7], [18.4,17.3]],
+        [[12.8,17.3], [11.7,22.3], [11.7,29.6], [14.0,34.6]],
+        [[24.0,9.5], [21.8,11.7], [22.9,17.9], [21.2,21.8], [19.0,24.0]],
+        [[50.3,4.5], [57.0,4.5], [65.9,7.8]],
+        [[34.1,33.5], [32.4,33.5], [31.3,35.2], [31.3,38.0], [32.4,39.1], [34.1,39.1], [35.2,37.4], [35.2,34.6], [34.1,33.5]],
+        [[20.7,36.3], [19.0,35.8], [17.3,29.6], [17.3,25.1], [19.6,24.0]],
+        [[59.2,73.2], [62.6,73.7], [69.8,81.0], [70.9,81.0]],
+        [[39.7,22.3], [38.0,16.2], [36.3,14.5], [34.1,15.1], [31.8,17.3]],
+        [[30.2,12.3], [30.2,14.0], [32.4,17.3], [33.0,21.8], [34.6,22.3], [34.6,20.1]],
+        [[52.0,12.8], [51.4,19.6], [53.1,26.3]],
+        [[69.8,6.1], [74.9,10.1], [76.0,13.4], [78.8,14.5]],
+        [[38.5,23.5], [35.8,20.1], [36.9,12.3]],
+        [[76.0,8.9], [80.4,13.4], [82.1,19.0]],
+        [[79.3,87.7], [80.4,91.1], [82.1,92.7], [88.3,93.3]],
+        [[85.5,35.8], [86.6,36.9], [87.2,45.8]],
+        [[29.1,13.4], [29.6,16.2], [33.5,16.2], [34.6,17.9], [36.3,17.9]],
+        [[67.0,26.3], [65.4,27.4], [61.5,27.4], [57.5,29.6]],
+        [[7.8,38.0], [10.1,38.0], [12.3,39.7], [15.6,39.7], [16.8,40.8]],
+        [[45.3,11.7], [36.3,14.5]],
+        [[92.7,33.5], [92.7,32.4], [90.5,31.8], [87.2,34.1], [85.5,34.1]],
+        [[20.7,11.7], [15.1,17.3], [14.0,17.3]],
+        [[29.6,16.2], [21.8,20.7]],
+        [[64.2,6.7], [64.2,9.5], [66.5,10.6], [67.0,14.0]],
+        [[50.8,55.3], [48.6,58.7], [47.5,58.7], [45.8,55.9]],
+        [[24.0,26.3], [22.3,18.4]],
+        [[29.1,77.7], [22.9,82.7]],
+        [[81.6,78.2], [83.2,70.4]],
+        [[88.8,89.9], [85.5,82.7]],
+        [[76.5,17.9], [81.0,22.9], [82.1,22.9]],
+        [[45.8,35.2], [50.3,34.6], [53.1,36.3]],
+        [[66.5,77.7], [71.5,83.2]],
+        [[36.3,20.7], [37.4,27.9]],
+        [[53.6,4.5], [59.2,6.7], [59.2,7.8]],
+        [[20.7,13.4], [17.3,19.6]],
+        [[76.0,84.9], [76.0,89.9], [77.7,90.5]],
+        [[65.9,10.6], [70.4,15.6]],
+        [[17.3,14.5], [12.8,19.0]],
+        [[66.5,7.8], [72.1,10.6]],
+        [[38.0,12.3], [36.3,11.7], [34.6,7.8]],
+        [[66.5,26.8], [72.1,29.1]],
+        [[57.5,6.1], [57.0,9.5], [58.1,11.7]],
+        [[83.8,53.1], [83.2,57.0], [84.4,58.1]],
+        [[19.6,22.3], [20.7,23.5], [20.7,27.4]],
+        [[19.0,20.7], [17.9,21.8], [17.3,25.7]],
+        [[49.7,88.3], [48.0,90.5], [45.3,90.5]],
+        [[67.6,11.7], [70.4,14.5], [69.8,15.6]],
+        [[60.9,21.8], [60.3,18.4], [58.7,18.4]],
+        [[54.2,26.8], [54.2,27.9], [53.1,27.9], [53.6,25.1]],
+        [[83.2,91.1], [82.1,93.9], [83.8,95.0]],
+        [[69.8,64.2], [65.4,66.5]],
+        [[39.7,29.1], [42.5,33.0]],
+        [[78.2,93.3], [77.1,88.8]],
+        [[15.1,90.5], [12.3,93.9]],
+        [[17.9,40.2], [16.2,40.8], [14.5,39.1]],
+        [[81.6,19.6], [83.2,20.1], [84.4,22.3]],
+        [[26.3,32.4], [24.0,35.8]],
+        [[31.8,80.4], [34.1,83.8]],
+        [[83.2,52.0], [85.5,55.3]],
+        [[24.0,9.5], [24.0,12.3], [25.1,12.8]],
+        [[35.2,84.9], [38.0,87.7]],
+        [[67.6,23.5], [67.0,27.4]],
+        [[73.7,11.7], [77.1,13.4]],
+        [[77.1,11.7], [76.0,13.4], [76.5,15.1]],
+        [[60.3,74.3], [58.7,77.7]],
+        [[76.0,88.8], [79.3,90.5]],
+        [[83.8,47.5], [84.9,48.6], [86.6,47.5]],
+        [[39.1,81.6], [41.3,84.4]],
+        [[16.8,20.7], [19.0,17.9]],
+        [[41.9,84.9], [44.1,87.7]],
+        [[78.8,54.7], [79.3,55.9], [81.0,54.7]],
+        [[76.0,89.4], [77.1,90.5], [78.8,89.9]],
+        [[62.6,6.1], [65.4,7.8]],
+        [[21.2,11.7], [18.4,13.4]],
+        [[45.8,35.2], [43.0,36.9]],
+        [[86.0,53.1], [83.2,54.7]],
+        [[80.4,87.2], [82.1,89.9]],
+        [[21.8,83.2], [19.6,85.5]],
+        [[40.8,90.5], [43.0,92.7]],
+        [[76.0,11.2], [78.2,13.4]],
+        [[72.6,42.5], [70.4,44.7]],
+        [[19.6,12.8], [20.1,14.0], [21.2,12.8]],
+        [[82.7,26.8], [83.8,26.8], [84.4,28.5]],
+        [[50.3,4.5], [50.8,5.6], [52.0,4.5]],
+        [[45.3,27.9], [46.9,30.2]],
+        [[83.2,53.6], [86.0,53.6]],
+        [[82.7,90.5], [84.4,92.7]],
+        [[81.0,91.6], [83.2,93.3]],
+        [[70.9,78.8], [69.3,81.0]],
+        [[83.8,53.1], [86.0,54.7]],
+        [[36.9,78.8], [38.5,81.0]],
+        [[77.1,19.6], [79.3,21.2]],
+        [[82.7,26.3], [84.9,27.9]],
+        [[59.8,82.1], [58.7,84.4]],
+        [[31.3,15.6], [32.4,17.9]],
+        [[35.2,8.9], [36.3,11.2]],
+        [[76.5,82.7], [77.7,84.9]],
+        [[20.1,12.3], [20.7,13.4], [21.8,12.8]]
+      ];
+
+      // 視角 2（90° 側面，對應 outline.jpg）
+      const DETAIL_VIEW2_POLYLINES = [
+        // 左上門之鑰外框與花邊
+        [[17,9], [23,13], [29,15], [33,21], [35,28], [32,35], [27,40], [21,43], [15,44], [9,41], [4,36], [2,29], [4,21], [8,15], [13,11], [17,9]],
+        [[17,14], [24,18], [29,25], [28,34], [22,39], [13,39], [7,33], [7,23], [12,16], [17,14]],
+
+        // 門之鑰內部符號
+        [[14,19], [19,18], [16,25], [23,25], [15,34], [23,34]],
+        [[12,23], [24,29]],
+
+        // 頭頂左彎角與右彎角
+        [[55,10], [48,6], [41,8], [38,12], [42,15], [48,14], [53,13]],
+        [[72,9], [79,5], [87,7], [90,12], [86,15], [80,14], [74,12]],
+
+        // 頭飾荷葉邊與頭冠
+        [[43,14], [48,11], [53,14], [58,10], [64,13], [69,9], [75,13], [80,10], [85,14]],
+        [[62,15], [62,21], [60,26]],
+
+        // 臉部、十字紐扣眼與微笑
+        [[53,16], [62,14], [72,16], [77,24], [74,33], [67,38], [60,38], [54,33], [51,24], [53,16]],
+        [[55,24], [60,24]],
+        [[57.5,21.5], [57.5,26.5]],
+        [[66,22], [71,22]],
+        [[68.5,19.5], [68.5,24.5]],
+        [[61,31], [64,32], [67,30]],
+
+        // 左右側髮絲與飄逸長髮
+        [[51,18], [44,24], [43,32], [49,37]],
+        [[76,20], [84,24], [95,28], [97,34], [89,37], [78,35]],
+
+        // 頸飾、馬甲與蝴蝶結
+        [[58,39], [66,39], [65,45], [59,45], [58,39]],
+        [[62,45], [62,51]],
+        [[51,48], [62,52], [74,48], [73,62], [53,62], [51,48]],
+        [[57,53], [62,55], [67,53], [65,58], [62,56], [59,58], [57,53]],
+
+        // 舉起的右手與五指
+        [[51,50], [42,57], [34,56], [27,49]],
+        [[27,49], [21,40]],
+        [[28.5,48], [24.5,38]],
+        [[30,48], [29,37]],
+        [[32,48.5], [33.5,39]],
+        [[34,50], [37.5,43]],
+
+        // 圍裙荷葉邊、蝴蝶結與花紋
+        [[54,62], [45,71], [49,81], [63,83], [78,80], [79,70], [72,62]],
+        [[47,74], [51,77], [55,75], [60,78], [65,76], [70,78], [75,75], [78,72]],
+        [[47,70], [50,72], [47,74], [49,73], [51,74], [49,71]],
+        [[75,73], [78,75], [75,77], [77,76], [79,77], [77,74]],
+
+        // 蓬鬆大裙襬與雙腿
+        [[45,72], [35,84], [41,91], [53,93], [68,93], [83,90], [92,83], [80,71]],
+        [[46,92], [44,100]],
+        [[57,93], [56,100]],
+        [[67,93], [69,100]],
+        [[78,91], [81,100]]
+      ];
+
+      // ===== [3d6] 側面元素（270° 左側 / -X 方向，對應 ./3d6.png）線條資料設定位置 =====
+      const DETAIL_VIEW3_3D6_POLYLINES = [
+        [[55.9,5.0], [38.2,8.8], [32.3,11.0], [25.6,15.3], [12.4,27.1], [9.5,31.6], [7.2,39.0], [7.2,44.8], [9.5,52.9], [13.9,58.8], [21.3,64.8], [35.2,69.9], [53.6,70.6], [67.0,69.1], [80.9,63.2]],
+        [[55.9,5.0], [72.9,5.0], [78.7,7.2], [86.8,15.3], [90.5,26.4], [90.5,42.6], [88.3,50.7], [84.6,56.6]],
+        [[77.3,24.9], [79.4,26.4], [80.2,28.6], [79.4,33.0], [76.5,35.9], [72.9,37.5], [68.4,36.8], [67.0,35.2], [66.2,31.6], [71.3,25.6], [77.3,24.9], [80.2,28.6]],
+        [[92.8,93.5], [82.5,63.9], [80.9,63.2], [84.6,58.1], [84.6,55.9]],
+        [[38.2,25.6], [41.9,25.6], [43.3,27.1], [44.1,29.4], [43.3,33.0], [39.0,36.8], [34.5,36.8], [31.6,33.7], [31.6,31.6], [34.5,27.9], [36.8,27.9]],
+        [[22.7,68.4], [17.5,75.1], [7.9,95.0]],
+        [[24.2,46.3], [27.1,45.5], [30.1,47.8], [30.1,51.4], [28.6,52.9], [26.4,53.6], [22.7,51.4], [22.7,47.8], [24.2,46.3]],
+        [[90.5,41.9], [84.6,45.5], [81.6,49.3], [81.6,53.6], [84.6,56.6]],
+        [[58.1,45.5], [55.2,49.3], [52.9,50.0], [48.5,49.3]],
+        [[39.0,25.6], [36.8,26.4], [36.8,29.4], [34.5,27.9]],
+        [[80.9,9.5], [85.4,13.9]],
+        [[69.9,27.9], [70.6,30.1], [69.1,28.6]],
+        [[38.2,25.6], [35.2,28.6]],
+        [[69.9,28.6], [67.7,29.4], [67.0,30.8]],
+        [[14.6,59.6], [17.5,61.7]],
+        [[91.2,89.7], [92.8,92.8]],
+        [[18.2,74.3], [16.8,77.3]],
+        [[87.6,17.5], [89.0,20.5]],
+        [[10.2,30.8], [8.8,33.7]],
+        [[22.7,50.7], [24.9,52.9]],
+        [[23.4,16.8], [21.3,19.1]],
+        [[67.0,34.5], [69.1,36.8]],
+        [[78.0,7.2], [80.2,8.8]],
+        [[12.4,56.6], [13.9,58.8]],
+        [[13.9,25.6], [12.4,27.9]],
+        [[80.9,62.5], [78.7,63.9]]
+      ];
+
+      // ===== [3d7] 模型背面（180° 背面 / -Z 方向，與正面相對，對應 ./3d7.png）線條資料設定位置 =====
+      const DETAIL_VIEW4_BACK_3D7_POLYLINES = [
+        [[4.8,20.1], [13.2,28.6], [14.8,28.6], [17.5,24.9], [19.6,24.3], [20.1,20.6], [28.6,14.3], [40.2,11.6], [51.9,11.1]],
+        [[93.1,76.7], [94.2,79.4], [93.1,80.4], [92.6,86.2], [87.3,94.2], [80.4,95.2], [78.3,90.5], [67.7,91.0], [64.0,89.4]],
+        [[76.7,56.6], [77.2,61.9], [76.2,67.7], [74.6,70.4], [68.8,70.9], [67.2,72.5], [67.2,76.2], [68.8,76.7], [70.9,79.9], [78.8,79.4], [80.4,77.8], [82.5,77.8]],
+        [[16.9,72.0], [20.1,70.4], [21.2,67.2], [22.8,67.2], [27.5,76.7], [29.1,78.3], [33.3,77.8], [34.4,75.1], [31.2,71.4], [31.2,68.3], [29.1,63.5]],
+        [[33.9,31.2], [34.4,34.4], [32.8,38.1], [33.3,51.3], [29.1,49.7], [28.0,45.5], [23.8,38.6], [23.3,34.9]],
+        [[74.6,18.5], [80.4,24.3], [81.0,27.5], [86.8,33.9], [88.9,33.3], [96.3,20.6]],
+        [[29.1,77.8], [29.1,79.9], [30.7,82.5], [29.6,88.4], [32.8,92.1], [34.4,96.3], [37.0,96.3], [40.7,90.5], [47.1,90.5]],
+        [[83.1,70.4], [83.6,75.1], [82.0,78.3], [83.1,85.2], [79.9,89.9], [84.1,90.5], [87.3,87.8], [85.7,85.2], [83.1,85.2]],
+        [[42.3,56.1], [34.4,57.7], [30.7,63.5], [21.2,63.0], [15.9,57.1], [13.8,57.1]],
+        [[50.8,88.4], [50.8,83.6], [54.5,81.0], [54.5,78.8], [50.3,74.1], [34.4,75.7]],
+        [[61.4,37.0], [63.0,39.7], [63.0,42.3], [65.1,44.4], [65.6,46.6], [60.8,46.6], [56.6,43.4], [53.4,42.9], [51.9,41.3], [51.3,38.1]],
+        [[34.4,33.9], [38.1,39.2], [43.9,45.0], [47.6,47.1], [52.9,47.1], [53.4,42.3]],
+        [[74.6,56.6], [77.2,56.6], [82.5,54.0], [87.8,49.7], [91.5,58.2], [91.5,61.9]],
+        [[48.1,95.8], [49.7,95.8], [52.9,92.6], [53.4,83.6], [50.8,80.4], [46.0,77.2], [46.0,74.6]],
+        [[73.5,95.2], [73.0,89.9], [65.6,86.2], [61.4,93.1], [56.6,95.8]],
+        [[70.4,31.2], [76.7,45.5], [75.7,56.6]],
+        [[19.0,33.3], [18.5,38.6], [21.2,45.0], [24.3,48.7], [29.6,50.3]],
+        [[55.6,3.7], [48.7,7.9], [37.6,7.4], [38.1,4.2]],
+        [[70.4,15.3], [60.3,11.6], [50.8,11.6]],
+        [[16.4,79.4], [16.9,81.5], [15.3,83.1], [6.9,81.0], [5.8,82.5], [6.9,84.7]],
+        [[83.6,64.0], [77.2,70.9], [80.4,75.7], [80.4,77.8]],
+        [[86.8,33.9], [86.8,38.6], [87.8,41.3], [87.8,48.7], [86.8,50.3]],
+        [[66.7,72.5], [51.9,73.0], [50.8,74.6]],
+        [[59.8,54.5], [64.0,54.5], [68.3,52.9], [76.2,52.9]],
+        [[32.8,77.8], [33.3,81.0], [36.0,84.7], [35.4,87.3], [40.7,90.5]],
+        [[11.6,46.0], [12.2,55.0], [14.3,57.7], [14.8,61.9]],
+        [[10.1,43.4], [11.1,42.3], [11.1,37.6], [13.8,33.9], [14.3,28.6]],
+        [[58.7,88.4], [58.7,89.4], [54.5,93.1], [52.4,93.1], [49.7,91.0], [46.0,91.0]],
+        [[72.5,70.4], [71.4,74.6], [72.0,76.7], [76.2,76.2], [80.4,77.8]],
+        [[85.7,68.8], [87.8,63.5], [87.8,57.7], [88.4,56.1], [89.9,55.6]],
+        [[67.2,75.7], [65.1,78.8], [64.0,83.6], [62.4,85.2], [62.4,86.8], [64.6,87.3]],
+        [[62.4,39.2], [67.7,40.7], [68.8,42.3], [75.7,42.9]],
+        [[83.1,50.8], [84.1,52.9], [83.6,64.6]],
+        [[93.7,68.3], [92.6,69.8], [93.1,77.2], [92.1,78.3], [93.7,80.4]],
+        [[54.5,81.0], [57.1,83.6], [57.7,87.3], [58.7,88.4], [62.4,86.8]],
+        [[28.0,49.7], [28.6,56.6], [32.8,59.8]],
+        [[56.6,65.6], [56.6,67.7], [52.9,67.2], [51.9,68.3], [49.7,68.3], [48.7,66.7]],
+        [[37.6,37.6], [39.2,40.7], [44.4,45.0]],
+        [[56.1,78.3], [57.7,79.4], [65.6,78.8]],
+        [[61.4,79.4], [61.4,83.6], [64.0,84.7], [65.6,86.8]],
+        [[7.9,5.3], [5.3,7.9], [3.7,13.2]],
+        [[22.8,85.2], [22.8,83.1], [21.2,81.0], [16.9,81.5]],
+        [[66.7,79.4], [67.7,83.1], [66.7,85.7], [65.1,86.8]],
+        [[87.3,78.3], [87.3,83.1], [86.2,85.7]],
+        [[58.7,73.0], [59.3,74.6], [56.1,78.8]],
+        [[66.1,77.2], [66.1,79.4], [68.8,79.4], [69.8,78.3]],
+        [[89.4,3.7], [92.1,3.7], [94.7,6.3]],
+        [[27.5,14.8], [23.3,18.5]],
+        [[36.0,87.8], [32.8,92.1]],
+        [[84.1,89.9], [84.1,93.1], [85.2,94.2]],
+        [[21.2,63.0], [20.6,66.1], [21.7,67.2]],
+        [[23.8,69.8], [19.6,70.9]],
+        [[15.9,53.4], [15.9,57.7]],
+        [[62.4,91.0], [59.8,94.2]],
+        [[63.0,41.8], [65.1,45.0]],
+        [[81.0,87.8], [78.3,90.5]],
+        [[17.5,24.9], [15.3,28.0]],
+        [[33.3,80.4], [31.7,82.0], [30.2,82.0]],
+        [[81.5,66.7], [78.8,69.3]],
+        [[92.6,85.7], [91.0,88.9]],
+        [[33.9,34.4], [35.4,34.4], [36.5,36.0]],
+        [[81.5,28.0], [83.6,30.7]],
+        [[63.5,75.7], [66.1,77.8]],
+        [[74.6,69.8], [75.1,70.9], [77.2,70.9]],
+        [[83.6,64.0], [86.8,64.6]],
+        [[89.4,91.0], [87.8,93.7]],
+        [[94.7,23.3], [93.1,25.9]],
+        [[80.4,77.2], [78.3,79.4]],
+        [[71.4,75.7], [69.8,77.8]],
+        [[20.1,22.8], [18.5,24.9]],
+        [[62.4,86.2], [60.3,87.8]],
+        [[11.1,81.5], [13.2,83.1]],
+        [[75.1,42.3], [76.2,44.4]],
+        [[26.5,42.9], [27.5,45.0]],
+        [[91.5,28.6], [90.5,30.7]],
+        [[24.9,40.2], [25.9,42.3]],
+        [[77.8,21.7], [79.4,23.3]]
+      ];
+
+      // 3D 360° 四面線框編織參數（可微調細分步距與垂直分層數）
+      const WIREFRAME_3D_CONFIG = {
+        maxStep: 1.9,   // 0~100 座標系內的微線段細分步距
+        ySlices: 120,   // Y 軸切片對齊層數（確保四個方位視角皆精準重合）
+        scaleNorm: 48   // 0~100 正規化至約 [-1, +1] 空間的縮放係數
+      };
+
+      // ===== 集中式視角 1–4 預設角度、專屬線條顏色與右側彈出文案設定（VIEW_PRESETS_1_TO_4）=====
+      // 手動旋轉模型或點擊視角按鈕時，線條顏色將依目前旋轉角度在相鄰視角色碼之間連續平滑漸變
+      const VIEW_PRESETS_1_TO_4 = [
+        {
+          id: '1',
+          btnId: 'wf-view1-btn',
+          label: '視角 1',
+          source: '[3d5] 正面',
+          yaw: 0,
+          pitch: 0,
+          durationMs: 760,
+          colorHex: '#141414',                 // 亮黑色（搭配銀白輪廓高光邊，在深色背景下清晰立體）
+          coreRgb: [20, 20, 20],
+          glowRgb: [226, 232, 240],
+          glowAlpha: 0.68,
+          ringRgb: [203, 213, 225],
+          dustRgb: [226, 232, 240],
+          spotRgb: [148, 163, 184],
+          spotAlpha: 0.24,
+          coreWidth: 1.9,
+          accentHex: '#cbd5e1',
+          accentGlow: 'rgba(226, 232, 240, 0.48)',
+          accentText: '#e2e8f0',
+          captionSide: 'right',
+          captionLong: false,
+          caption: '經典黑框馬尾eching'
+        },
+        {
+          id: '2',
+          btnId: 'wf-view2-btn',
+          label: '視角 2',
+          source: 'outline.jpg',
+          yaw: 90,
+          pitch: 0,
+          durationMs: 760,
+          colorHex: '#FF2E4C',                 // 紅色
+          coreRgb: [255, 46, 76],
+          glowRgb: [255, 72, 104],
+          glowAlpha: 0.34,
+          ringRgb: [255, 76, 106],
+          dustRgb: [255, 138, 158],
+          spotRgb: [255, 46, 76],
+          spotAlpha: 0.14,
+          coreWidth: 1.75,
+          accentHex: '#FF2E4C',
+          accentGlow: 'rgba(255, 46, 76, 0.55)',
+          accentText: '#fda4af',
+          captionSide: 'left',
+          captionLong: false,
+          caption: '唔使懷疑 呢個係緋'
+        },
+        {
+          id: '3',
+          btnId: 'wf-view3-btn',
+          label: '視角 3',
+          source: '[3d6] 左側',
+          yaw: 270,
+          pitch: 0,
+          durationMs: 760,
+          colorHex: '#FF7EB6',                 // 粉紅色
+          coreRgb: [255, 126, 182],
+          glowRgb: [255, 152, 200],
+          glowAlpha: 0.34,
+          ringRgb: [255, 146, 198],
+          dustRgb: [255, 188, 220],
+          spotRgb: [255, 126, 182],
+          spotAlpha: 0.14,
+          coreWidth: 1.75,
+          accentHex: '#FF7EB6',
+          accentGlow: 'rgba(255, 126, 182, 0.55)',
+          accentText: '#fbcfe8',
+          captionSide: 'left',
+          captionLong: false,
+          caption: '智障中散發一點智慧嘅icon'
+        },
+        {
+          id: '4',
+          btnId: 'wf-view4-btn',
+          label: '視角 4',
+          source: '[3d7] 背面',
+          yaw: 180,
+          pitch: 0,
+          durationMs: 760,
+          colorHex: '#FFD426',                 // 黃色
+          coreRgb: [255, 212, 38],
+          glowRgb: [255, 224, 92],
+          glowAlpha: 0.32,
+          ringRgb: [255, 220, 74],
+          dustRgb: [254, 240, 138],
+          spotRgb: [255, 212, 38],
+          spotAlpha: 0.13,
+          coreWidth: 1.75,
+          accentHex: '#FFD426',
+          accentGlow: 'rgba(255, 212, 38, 0.52)',
+          accentText: '#fef08a',
+          captionSide: 'right',
+          captionLong: true,
+          caption: '邊溫考試邊靈感爆發焦慮地整呢個網站嘅人類'
+        }
+      ];
+
+      // 依 0° -> 90° -> 180° -> 270° 順時針空間方位排序，供 360° 連續 RGB 漸變插值使用
+      const WF_CARDINAL_STOPS = [
+        VIEW_PRESETS_1_TO_4[0], // 0°   視角 1（亮黑色）
+        VIEW_PRESETS_1_TO_4[1], // 90°  視角 2（紅色）
+        VIEW_PRESETS_1_TO_4[3], // 180° 視角 4（黃色）
+        VIEW_PRESETS_1_TO_4[2]  // 270° 視角 3（粉紅色）
+      ];
+
+      // 極簡頁面 DOM 參照（3D 畫布、視角 1–4、無框背景文案、左下角返回第七頁＆睇多次按鈕、見證者成就彈窗）
+      const pageWireframeEl = document.getElementById('page-wireframe');
+      const wfCanvas = document.getElementById('wireframe-canvas');
+      const wfCtx = wfCanvas ? wfCanvas.getContext('2d') : null;
+      const wfViewBtnMap = new Map(
+        VIEW_PRESETS_1_TO_4.map((preset) => [preset.id, document.getElementById(preset.btnId)])
+      );
+      const wfBackP7Btn = document.getElementById('wf-back-p7-btn');
+      const wfReplaySiteBtn = document.getElementById('wf-replay-site-btn');
+      const wfViewCaptionEl = document.getElementById('wf-view-caption');
+      const wfCaptionText = document.getElementById('wf-caption-text');
+      const witnessAchModal = document.getElementById('witness-ach-modal');
+      const witnessAchImg = document.getElementById('witness-ach-img');
+      const witnessAchCloseBtn = document.getElementById('witness-ach-close-btn');
+      const witnessAchCloseX = document.getElementById('witness-ach-close-x');
+
+      // 將 0~100 折線細分為均勻微線段並轉換為標準化 [-1, +1] 空間（支援 sign 翻轉以確保背面／側面不鏡像）
+      function subdivideNormalizedPolylines(polylines, maxStep, scaleNorm, axisSign = 1) {
+        const segs = [];
+        for (let p = 0; p < polylines.length; p++) {
+          const poly = polylines[p];
+          if (!poly || poly.length < 2) continue;
+          for (let i = 0; i < poly.length - 1; i++) {
+            const u1 = poly[i][0], v1 = poly[i][1];
+            const u2 = poly[i + 1][0], v2 = poly[i + 1][1];
+            const dist = Math.hypot(u2 - u1, v2 - v1);
+            if (dist < 1e-4) continue;
+            const steps = Math.max(1, Math.ceil(dist / maxStep));
+            for (let s = 0; s < steps; s++) {
+              const t0 = s / steps;
+              const t1 = (s + 1) / steps;
+              let a1 = ((u1 + (u2 - u1) * t0 - 50) / scaleNorm) * axisSign;
+              let y1 = (50 - (v1 + (v2 - v1) * t0)) / scaleNorm;
+              let a2 = ((u1 + (u2 - u1) * t1 - 50) / scaleNorm) * axisSign;
+              let y2 = (50 - (v1 + (v2 - v1) * t1)) / scaleNorm;
+              if (y1 > y2) {
+                const ta = a1, ty = y1;
+                a1 = a2; y1 = y2;
+                a2 = ta; y2 = ty;
+              }
+              segs.push([a1, y1, a2, y2]);
+            }
+          }
+        }
+        return segs;
+      }
+
+      // 透過 Y 軸精細分層交錯配對，將兩個相鄰正交視角合成為一組 3D 純線條象限網格
+      function buildDualView3DWireframe(polysX, polysZ, cfg, signX = 1, signZ = 1) {
+        const segsA = subdivideNormalizedPolylines(polysX, cfg.maxStep, cfg.scaleNorm, signX);
+        const segsB = subdivideNormalizedPolylines(polysZ, cfg.maxStep, cfg.scaleNorm, signZ);
+        const slices = cfg.ySlices;
+
+        const ba = Array.from({ length: slices }, () => []);
+        const bb = Array.from({ length: slices }, () => []);
+        const yMin = -1.06;
+        const ySpan = 2.12;
+        const getSlice = (seg) => {
+          const ym = 0.5 * (seg[1] + seg[3]);
+          return Math.max(0, Math.min(slices - 1, Math.floor(((ym - yMin) / ySpan) * slices)));
+        };
+
+        for (let i = 0; i < segsA.length; i++) ba[getSlice(segsA[i])].push(segsA[i]);
+        for (let i = 0; i < segsB.length; i++) bb[getSlice(segsB[i])].push(segsB[i]);
+
+        for (let i = 0; i < slices; i++) {
+          ba[i].sort((a, b) => (a[3] - a[1]) - (b[3] - b[1]));
+          bb[i].sort((a, b) => (a[3] - a[1]) - (b[3] - b[1]));
+        }
+
+        function nearestBucket(buckets, idx) {
+          if (buckets[idx].length) return buckets[idx];
+          for (let d = 1; d < slices; d++) {
+            if (idx - d >= 0 && buckets[idx - d].length) return buckets[idx - d];
+            if (idx + d < slices && buckets[idx + d].length) return buckets[idx + d];
+          }
+          return [];
+        }
+
+        const out = [];
+        for (let b = 0; b < slices; b++) {
+          const la = ba[b];
+          const lb = bb[b];
+          if (!la.length && !lb.length) continue;
+
+          if (la.length && lb.length) {
+            const cnt = Math.max(la.length, lb.length);
+            for (let k = 0; k < cnt; k++) {
+              const sa = la[Math.floor((k * la.length) / cnt) % la.length];
+              const sb = lb[Math.floor((k * lb.length) / cnt) % lb.length];
+              const y1 = 0.5 * (sa[1] + sb[1]);
+              const y2 = 0.5 * (sa[3] + sb[3]);
+              out.push(sa[0], y1, sb[0], sa[2], y2, sb[2]);
+            }
+          } else if (la.length) {
+            const ub = nearestBucket(bb, b);
+            for (let k = 0; k < la.length; k++) {
+              const sa = la[k];
+              const sb = ub.length ? ub[k % ub.length] : null;
+              const zMid = sb ? 0.5 * (sb[0] + sb[2]) : 0;
+              out.push(sa[0], sa[1], zMid, sa[2], sa[3], zMid);
+            }
+          } else {
+            const ua = nearestBucket(ba, b);
+            for (let k = 0; k < lb.length; k++) {
+              const sb = lb[k];
+              const sa = ua.length ? ua[k % ua.length] : null;
+              const xMid = sa ? 0.5 * (sa[0] + sa[2]) : 0;
+              out.push(xMid, sb[1], sb[0], xMid, sb[3], sb[2]);
+            }
+          }
+        }
+        return new Float32Array(out);
+      }
+
+      // 四象限 360° 無縫 3D 線框雕塑：
+      //   Q0 (  0° ->  90°): [3d5] 正面 (+X)  <-> 視角 2 右側 (+Z)
+      //   Q1 ( 90° -> 180°): 視角 2 右側 (+Z) <-> [3d7] 背面 (-X，180° 旋轉後正向呈現)
+      //   Q2 (180° -> 270°): [3d7] 背面 (-X)  <-> [3d6] 左側 (-Z，270° 旋轉後正向呈現)
+      //   Q3 (270° -> 360°): [3d6] 左側 (-Z)  <-> [3d5] 正面 (+X)
+      const wfQuadrantMeshes = [
+        buildDualView3DWireframe(DETAIL_VIEW1_POLYLINES,          DETAIL_VIEW2_POLYLINES,     WIREFRAME_3D_CONFIG,  1,  1),
+        buildDualView3DWireframe(DETAIL_VIEW4_BACK_3D7_POLYLINES, DETAIL_VIEW2_POLYLINES,     WIREFRAME_3D_CONFIG, -1,  1),
+        buildDualView3DWireframe(DETAIL_VIEW4_BACK_3D7_POLYLINES, DETAIL_VIEW3_3D6_POLYLINES, WIREFRAME_3D_CONFIG, -1, -1),
+        buildDualView3DWireframe(DETAIL_VIEW1_POLYLINES,          DETAIL_VIEW3_3D6_POLYLINES, WIREFRAME_3D_CONFIG,  1, -1)
+      ];
+
+      // 背景漂浮 3D 微星塵（強化 360° 旋轉立體感）
+      const wfDust = Array.from({ length: 64 }, () => {
+        const a = Math.random() * Math.PI * 2;
+        const r = 1.18 + Math.random() * 1.45;
+        return {
+          x: Math.cos(a) * r,
+          y: (Math.random() - 0.5) * 2.4,
+          z: Math.sin(a) * r,
+          size: 0.9 + Math.random() * 1.8,
+          phase: Math.random() * Math.PI * 2
+        };
+      });
+
+      let wfIsOpen = false;
+      let wfRafId = null;
+      let wfLastTs = 0;
+      let wfYawDeg = 0;          // 0°=視角1([3d5]), 90°=視角2(outline), 180°=視角4([3d7]背面), 270°=視角3([3d6]側面)
+      let wfPitchDeg = 0;        // 俯仰角範圍 [-62°, +62°]
+      let wfZoom = 1.0;          // 縮放範圍 [0.6, 2.3]
+      let wfTween = null;
+      let wfVelYaw = 0;
+      let wfVelPitch = 0;
+      let wfWidth = 1;
+      let wfHeight = 1;
+      let wfDisplayedCaptionId = null;
+      let wfCaptionAlpha = 0;
+
+      function lerpNum(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function lerpRgb(c1, c2, t) {
+        return [
+          Math.round(c1[0] + (c2[0] - c1[0]) * t),
+          Math.round(c1[1] + (c2[1] - c1[1]) * t),
+          Math.round(c1[2] + (c2[2] - c1[2]) * t)
+        ];
+      }
+
+      // 依目前 360° 旋轉角度，在相鄰兩個視角目標顏色之間連續平滑插值
+      function getInterpolatedWireframePalette(deg) {
+        const qIdx = Math.floor(deg / 90) % 4;
+        const frac = (deg - qIdx * 90) / 90;
+        const s = frac * frac * (3 - 2 * frac); // smoothstep：停留正視角色彩純淨，轉動途中柔和漸變
+        const fromStop = WF_CARDINAL_STOPS[qIdx];
+        const toStop = WF_CARDINAL_STOPS[(qIdx + 1) % 4];
+        const coreRgb = lerpRgb(fromStop.coreRgb, toStop.coreRgb, s);
+        const glowRgb = lerpRgb(fromStop.glowRgb, toStop.glowRgb, s);
+        const glowAlpha = lerpNum(fromStop.glowAlpha, toStop.glowAlpha, s);
+        const ringRgb = lerpRgb(fromStop.ringRgb, toStop.ringRgb, s);
+        const dustRgb = lerpRgb(fromStop.dustRgb, toStop.dustRgb, s);
+        const spotRgb = lerpRgb(fromStop.spotRgb, toStop.spotRgb, s);
+        const spotAlpha = lerpNum(fromStop.spotAlpha, toStop.spotAlpha, s);
+        const coreWidth = lerpNum(fromStop.coreWidth, toStop.coreWidth, s);
+        return {
+          coreRgb,
+          glow: `rgba(${glowRgb[0]}, ${glowRgb[1]}, ${glowRgb[2]}, ${glowAlpha.toFixed(3)})`,
+          ring: `rgba(${ringRgb[0]}, ${ringRgb[1]}, ${ringRgb[2]}, 0.28)`,
+          dust: `rgba(${dustRgb[0]}, ${dustRgb[1]}, ${dustRgb[2]}, 0.68)`,
+          spotRgb,
+          spotAlpha,
+          coreWidth
+        };
+      }
+
+      let wfDisplayedCaptionSide = 'right';
+      const wfVisitedViews = new Set();
+      let wfWitnessTriggered = false;
+      let wfWitnessModalOpen = false;
+      let wfWitnessTimer = null;
+
+      function openWitnessAchModal() {
+        if (!witnessAchModal) return;
+        wfWitnessModalOpen = true;
+        if (typeof unlockGlobalAchievement === 'function') {
+          unlockGlobalAchievement('witness', false);
+        }
+        playCelebrationSound();
+        if (typeof confetti === 'function') {
+          confetti({
+            particleCount: 95,
+            spread: 100,
+            startVelocity: 40,
+            origin: { x: 0.5, y: 0.45 },
+            colors: ['#fde047', '#f472b6', '#38bdf8', '#c084fc', '#ffffff']
+          });
+        }
+        witnessAchModal.classList.add('is-open');
+        witnessAchModal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeWitnessAchModal(skipFlyAnim = false) {
+        if (!witnessAchModal) return;
+        const wasOpen = witnessAchModal.classList.contains('is-open');
+        let startRect = null;
+        if (wasOpen && !skipFlyAnim && witnessAchImg) {
+          startRect = witnessAchImg.getBoundingClientRect();
+        }
+        wfWitnessModalOpen = false;
+        witnessAchModal.classList.remove('is-open');
+        witnessAchModal.setAttribute('aria-hidden', 'true');
+
+        if (wasOpen && !skipFlyAnim && typeof animateAchievementIntoTrophy === 'function') {
+          const imgSrc = (witnessAchImg && (witnessAchImg.currentSrc || witnessAchImg.src)) || './image%2019.jpg';
+          animateAchievementIntoTrophy(startRect, imgSrc);
+        }
+      }
+
+      function triggerWitnessAchievementForTest() {
+        VIEW_PRESETS_1_TO_4.forEach((p) => wfVisitedViews.add(p.id));
+        wfWitnessTriggered = true;
+        clearTimeout(wfWitnessTimer);
+        openWitnessAchModal();
+      }
+
+      if (witnessAchCloseBtn) witnessAchCloseBtn.addEventListener('click', () => closeWitnessAchModal(false));
+      if (witnessAchCloseX) witnessAchCloseX.addEventListener('click', () => closeWitnessAchModal(false));
+      if (witnessAchModal) {
+        witnessAchModal.addEventListener('click', (e) => {
+          if (e.target === witnessAchModal) closeWitnessAchModal(false);
+        });
+      }
+
+      function markWireframeViewVisited(presetId) {
+        if (!presetId || wfVisitedViews.has(presetId)) return;
+        wfVisitedViews.add(presetId);
+        if (!wfWitnessTriggered && wfVisitedViews.size >= VIEW_PRESETS_1_TO_4.length) {
+          wfWitnessTriggered = true;
+          clearTimeout(wfWitnessTimer);
+          wfWitnessTimer = setTimeout(() => {
+            if (wfIsOpen && !wfWitnessModalOpen) {
+              openWitnessAchModal();
+            }
+          }, 380);
+        }
+      }
+
+      function applyCaptionPresetContent(preset) {
+        if (!wfViewCaptionEl || !wfCaptionText || !preset) return;
+        wfDisplayedCaptionId = preset.id;
+        wfDisplayedCaptionSide = preset.captionSide === 'left' ? 'left' : 'right';
+        wfViewCaptionEl.classList.toggle('side-left', wfDisplayedCaptionSide === 'left');
+        wfViewCaptionEl.classList.toggle('side-right', wfDisplayedCaptionSide === 'right');
+        wfCaptionText.textContent = preset.caption;
+        wfCaptionText.classList.toggle('is-long', Boolean(preset.captionLong));
+        wfCaptionText.style.setProperty('--wf-accent-glow', preset.accentGlow);
+      }
+
+      // 依目前角度與目標視角距離，無框文字直接浮現於左／右背景；離開該視角時逐漸消散（opacity + 向外側輕漂＋柔焦淡出）
+      function updateWireframeCaption(deg, pitchDeg, dt) {
+        if (!wfCaptionText) return;
+        let closestPreset = VIEW_PRESETS_1_TO_4[0];
+        let minDist = Infinity;
+        for (let i = 0; i < VIEW_PRESETS_1_TO_4.length; i++) {
+          const p = VIEW_PRESETS_1_TO_4[i];
+          const dy = Math.abs(shortestDegDelta(deg, p.yaw));
+          const dp = Math.abs(pitchDeg - p.pitch);
+          const dist = Math.hypot(dy, dp * 0.85);
+          if (dist < minDist) {
+            minDist = dist;
+            closestPreset = p;
+          }
+        }
+
+        // 抵達任一視角有效觀賞範圍（<= 14°）即記錄已看過；看齊全部 4 個視角觸發「見證者」成就
+        if (minDist <= 14) {
+          markWireframeViewVisited(closestPreset.id);
+        }
+
+        // 距離 <= 10° 全亮顯示；10°~26° 區間平滑漸隱消散；> 26° 完全消失
+        let rawVis = 0;
+        if (minDist <= 10) {
+          rawVis = 1;
+        } else if (minDist < 26) {
+          const u = (26 - minDist) / 16;
+          rawVis = u * u * (3 - 2 * u);
+        }
+
+        // 若目標視角變更且上一則文字仍在淡出，先加速消散至接近透明再切換左右方位與文案，避免重疊
+        let targetAlpha = rawVis;
+        if (wfDisplayedCaptionId && wfDisplayedCaptionId !== closestPreset.id && wfCaptionAlpha > 0.04) {
+          targetAlpha = 0;
+        } else if (rawVis > 0.02 && wfDisplayedCaptionId !== closestPreset.id) {
+          applyCaptionPresetContent(closestPreset);
+        }
+
+        const follow = Math.min(1, dt * 11);
+        wfCaptionAlpha += (targetAlpha - wfCaptionAlpha) * follow;
+        if (wfCaptionAlpha < 0.005) wfCaptionAlpha = 0;
+
+        if (wfCaptionAlpha <= 0.04 && rawVis > 0.02 && wfDisplayedCaptionId !== closestPreset.id) {
+          applyCaptionPresetContent(closestPreset);
+        }
+
+        const inv = 1 - wfCaptionAlpha;
+        const dirSign = wfDisplayedCaptionSide === 'left' ? -1 : 1;
+        wfCaptionText.style.opacity = wfCaptionAlpha.toFixed(3);
+        wfCaptionText.style.transform = `translate3d(${(dirSign * inv * 24).toFixed(1)}px, ${(inv * 5).toFixed(1)}px, 0)`;
+        wfCaptionText.style.filter = inv > 0.02 ? `blur(${(inv * 5.5).toFixed(2)}px)` : 'none';
+      }
+
+      function normalizeDeg(deg) {
+        return ((deg % 360) + 360) % 360;
+      }
+
+      function shortestDegDelta(fromDeg, toDeg) {
+        return (normalizeDeg(toDeg) - normalizeDeg(fromDeg) + 540) % 360 - 180;
+      }
+
+      function resizeWireframeCanvas() {
+        if (!wfCanvas || !wfCtx) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        wfWidth = Math.max(1, window.innerWidth);
+        wfHeight = Math.max(1, window.innerHeight);
+        wfCanvas.width = Math.round(wfWidth * dpr);
+        wfCanvas.height = Math.round(wfHeight * dpr);
+        wfCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function syncWireframeButtons() {
+        const deg = normalizeDeg(wfYawDeg);
+        VIEW_PRESETS_1_TO_4.forEach((preset) => {
+          const btn = wfViewBtnMap.get(preset.id);
+          if (!btn) return;
+          const isTweenTarget = Boolean(wfTween && wfTween.presetId === preset.id);
+          const nearPreset = (
+            Math.abs(shortestDegDelta(deg, preset.yaw)) < 11 &&
+            Math.abs(wfPitchDeg - preset.pitch) < 12
+          );
+          const active = wfTween ? isTweenTarget : nearPreset;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+      }
+
+      function animateWireframeTo(targetYaw, targetPitch = 0, durationMs = 760, presetId = null) {
+        wfVelYaw = 0;
+        wfVelPitch = 0;
+        const startYaw = normalizeDeg(wfYawDeg);
+        const deltaYaw = shortestDegDelta(startYaw, targetYaw);
+        wfTween = {
+          startTs: performance.now(),
+          duration: durationMs,
+          startYaw,
+          deltaYaw,
+          startPitch: wfPitchDeg,
+          targetPitch,
+          presetId
+        };
+        syncWireframeButtons();
+      }
+
+      function strokeWireframeMesh(ctx, segs, cosY, sinY, cosP, sinP, perspAmt, cx, cy, baseScale, theme, alphaMul) {
+        if (!segs || !segs.length || alphaMul <= 0.01) return;
+        const segCount = segs.length / 6;
+        const [cr, cg, cb] = theme.coreRgb;
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        for (let i = 0; i < segCount; i++) {
+          const b = i * 6;
+          const x1 = segs[b],     y1 = segs[b + 1], z1 = segs[b + 2];
+          const x2 = segs[b + 3], y2 = segs[b + 4], z2 = segs[b + 5];
+
+          const rx1 = x1 * cosY + z1 * sinY;
+          const rz1a = -x1 * sinY + z1 * cosY;
+          const ry1 = y1 * cosP - rz1a * sinP;
+          const rz1 = y1 * sinP + rz1a * cosP;
+
+          const rx2 = x2 * cosY + z2 * sinY;
+          const rz2a = -x2 * sinY + z2 * cosY;
+          const ry2 = y2 * cosP - rz2a * sinP;
+          const rz2 = y2 * sinP + rz2a * cosP;
+
+          const k1 = 1 / (1 - rz1 * perspAmt);
+          const k2 = 1 / (1 - rz2 * perspAmt);
+
+          ctx.moveTo(cx + rx1 * baseScale * k1, cy - ry1 * baseScale * k1);
+          ctx.lineTo(cx + rx2 * baseScale * k2, cy - ry2 * baseScale * k2);
+        }
+
+        // 外層柔和發光／亮黑立體高光輪廓邊
+        ctx.globalAlpha = alphaMul;
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = theme.glow;
+        ctx.lineWidth = 4.3;
+        ctx.stroke();
+
+        // 內層清晰均勻向量主線
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, 0.96)`;
+        ctx.lineWidth = theme.coreWidth || 1.75;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawWireframeFrame(now) {
+        if (!wfIsOpen || !wfCtx) {
+          wfRafId = null;
+          return;
+        }
+        const dt = wfLastTs ? Math.min((now - wfLastTs) / 1000, 0.05) : 0.016;
+        wfLastTs = now;
+
+        if (wfTween) {
+          const t = Math.min(1, (now - wfTween.startTs) / wfTween.duration);
+          const ease = 1 - Math.pow(1 - t, 3);
+          wfYawDeg = normalizeDeg(wfTween.startYaw + wfTween.deltaYaw * ease);
+          wfPitchDeg = wfTween.startPitch + (wfTween.targetPitch - wfTween.startPitch) * ease;
+          if (t >= 1) {
+            wfYawDeg = normalizeDeg(wfTween.startYaw + wfTween.deltaYaw);
+            wfPitchDeg = wfTween.targetPitch;
+            wfTween = null;
+          }
+        } else if (!wfPointerDragging) {
+          if (Math.abs(wfVelYaw) > 0.02 || Math.abs(wfVelPitch) > 0.02) {
+            wfYawDeg = normalizeDeg(wfYawDeg + wfVelYaw * dt);
+            wfPitchDeg = Math.max(-62, Math.min(62, wfPitchDeg + wfVelPitch * dt));
+            const damp = Math.pow(0.91, dt * 60);
+            wfVelYaw *= damp;
+            wfVelPitch *= damp;
+          }
+        }
+        syncWireframeButtons();
+
+        const ctx = wfCtx;
+        ctx.clearRect(0, 0, wfWidth, wfHeight);
+
+        const deg = normalizeDeg(wfYawDeg);
+        const theme = getInterpolatedWireframePalette(deg);
+        updateWireframeCaption(deg, wfPitchDeg, dt);
+
+        const yawRad = (deg * Math.PI) / 180;
+        const pitchRad = (wfPitchDeg * Math.PI) / 180;
+        const cosY = Math.cos(yawRad);
+        const sinY = Math.sin(yawRad);
+        const cosP = Math.cos(pitchRad);
+        const sinP = Math.sin(pitchRad);
+
+        // 在 0°／90°／180°／270° 四大正交方位自動趨近正交投影，四面圖案皆 100% 精準銳利；
+        // 斜角旋轉時柔和引入 3D 透視景深
+        const orthoFactor = Math.abs(Math.sin(2 * yawRad)) * 0.85 + Math.min(1, Math.abs(sinP) * 1.4) * 0.5;
+        const perspAmt = 0.16 * Math.min(1, orthoFactor);
+
+        const cx = wfWidth * 0.5;
+        const cy = wfHeight * 0.47;
+        const baseScale = Math.min(wfWidth * 0.41, wfHeight * 0.39) * wfZoom;
+
+        // 0. 柔和中心展廳光暈（隨視角角度漸變，特別襯托視角 1 亮黑色線條的立體光澤）
+        if (theme.spotAlpha > 0.01) {
+          const [sr, sg, sb] = theme.spotRgb;
+          const spotR = Math.max(220, baseScale * 1.45);
+          const grad = ctx.createRadialGradient(cx, cy, spotR * 0.08, cx, cy, spotR);
+          grad.addColorStop(0, `rgba(${sr}, ${sg}, ${sb}, ${theme.spotAlpha.toFixed(3)})`);
+          grad.addColorStop(0.55, `rgba(${sr}, ${sg}, ${sb}, ${(theme.spotAlpha * 0.38).toFixed(3)})`);
+          grad.addColorStop(1, `rgba(${sr}, ${sg}, ${sb}, 0)`);
+          ctx.save();
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, wfWidth, wfHeight);
+          ctx.restore();
+        }
+
+        // 1. 背景微星塵
+        ctx.save();
+        for (let i = 0; i < wfDust.length; i++) {
+          const d = wfDust[i];
+          const rx = d.x * cosY + d.z * sinY;
+          const rz0 = -d.x * sinY + d.z * cosY;
+          const ry = d.y * cosP - rz0 * sinP;
+          const rz = d.y * sinP + rz0 * cosP;
+          const k = 1 / (1 - rz * 0.14);
+          const px = cx + rx * baseScale * k;
+          const py = cy - ry * baseScale * k;
+          const twinkle = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(now * 0.0022 + d.phase));
+          ctx.fillStyle = theme.dust;
+          ctx.globalAlpha = twinkle * Math.max(0.16, Math.min(0.92, 0.52 + rz * 0.25));
+          ctx.beginPath();
+          ctx.arc(px, py, d.size * k, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 2. 底座光環
+        ctx.save();
+        ctx.strokeStyle = theme.ring;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        const ringR = 1.15;
+        const ringY = -1.12;
+        for (let step = 0; step <= 64; step++) {
+          const a = (step / 64) * Math.PI * 2;
+          const gx = Math.cos(a) * ringR;
+          const gz = Math.sin(a) * ringR;
+          const rx = gx * cosY + gz * sinY;
+          const rz0 = -gx * sinY + gz * cosY;
+          const ry = ringY * cosP - rz0 * sinP;
+          const rz = ringY * sinP + rz0 * cosP;
+          const k = 1 / (1 - rz * (perspAmt + 0.08));
+          const sx = cx + rx * baseScale * k;
+          const sy = cy - ry * baseScale * k;
+          if (step === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // 3. 依目前旋轉方位選取對應 3D 象限（俯仰傾斜跨越象限邊界時平滑過渡）
+        const qIdx = Math.floor(deg / 90) % 4;
+        const localDeg = deg - qIdx * 90;
+        const blendBand = Math.abs(wfPitchDeg) > 1.5 ? 5.0 : 0;
+
+        if (blendBand > 0 && localDeg < blendBand) {
+          const prevQ = (qIdx + 3) % 4;
+          const wCurr = 0.5 + 0.5 * (localDeg / blendBand);
+          strokeWireframeMesh(ctx, wfQuadrantMeshes[prevQ], cosY, sinY, cosP, sinP, perspAmt, cx, cy, baseScale, theme, 1 - wCurr);
+          strokeWireframeMesh(ctx, wfQuadrantMeshes[qIdx],  cosY, sinY, cosP, sinP, perspAmt, cx, cy, baseScale, theme, wCurr);
+        } else if (blendBand > 0 && localDeg > 90 - blendBand) {
+          const nextQ = (qIdx + 1) % 4;
+          const wCurr = 0.5 + 0.5 * ((90 - localDeg) / blendBand);
+          strokeWireframeMesh(ctx, wfQuadrantMeshes[nextQ], cosY, sinY, cosP, sinP, perspAmt, cx, cy, baseScale, theme, 1 - wCurr);
+          strokeWireframeMesh(ctx, wfQuadrantMeshes[qIdx],  cosY, sinY, cosP, sinP, perspAmt, cx, cy, baseScale, theme, wCurr);
+        } else {
+          strokeWireframeMesh(ctx, wfQuadrantMeshes[qIdx],  cosY, sinY, cosP, sinP, perspAmt, cx, cy, baseScale, theme, 1);
+        }
+
+        wfRafId = requestAnimationFrame(drawWireframeFrame);
+      }
+
+      // 滑鼠點擊拖曳旋轉（相容手機單指拖曳旋轉、雙指縮放及滾輪縮放）
+      const wfActivePointers = new Map();
+      let wfPointerDragging = false;
+      let wfPrevSingle = null;
+      let wfPrevPinchDist = null;
+
+      if (wfCanvas) {
+        wfCanvas.addEventListener('pointerdown', (e) => {
+          if (!wfIsOpen) return;
+          e.preventDefault();
+          wfCanvas.setPointerCapture(e.pointerId);
+          wfActivePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          wfPointerDragging = true;
+          wfTween = null;
+          wfVelYaw = 0;
+          wfVelPitch = 0;
+
+          if (wfActivePointers.size === 1) {
+            wfPrevSingle = { x: e.clientX, y: e.clientY };
+            wfPrevPinchDist = null;
+          } else if (wfActivePointers.size === 2) {
+            const pts = Array.from(wfActivePointers.values());
+            wfPrevPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            wfPrevSingle = null;
+          }
+        });
+
+        wfCanvas.addEventListener('pointermove', (e) => {
+          if (!wfIsOpen || !wfActivePointers.has(e.pointerId)) return;
+          wfActivePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+          if (wfActivePointers.size === 1 && wfPrevSingle) {
+            const dx = e.clientX - wfPrevSingle.x;
+            const dy = e.clientY - wfPrevSingle.y;
+            wfPrevSingle = { x: e.clientX, y: e.clientY };
+            const dYaw = dx * 0.42;
+            const dPitch = dy * 0.34;
+            wfYawDeg = normalizeDeg(wfYawDeg + dYaw);
+            wfPitchDeg = Math.max(-62, Math.min(62, wfPitchDeg + dPitch));
+            wfVelYaw = dYaw * 16;
+            wfVelPitch = dPitch * 12;
+          } else if (wfActivePointers.size === 2) {
+            const pts = Array.from(wfActivePointers.values());
+            const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            if (wfPrevPinchDist && dist > 10) {
+              wfZoom = Math.max(0.6, Math.min(2.3, wfZoom * (dist / wfPrevPinchDist)));
+            }
+            wfPrevPinchDist = dist;
+          }
+        });
+
+        function handleWfPointerUp(e) {
+          wfActivePointers.delete(e.pointerId);
+          if (wfActivePointers.size === 1) {
+            const remaining = Array.from(wfActivePointers.values())[0];
+            wfPrevSingle = { x: remaining.x, y: remaining.y };
+            wfPrevPinchDist = null;
+          } else if (wfActivePointers.size === 0) {
+            wfPointerDragging = false;
+            wfPrevSingle = null;
+            wfPrevPinchDist = null;
+          }
+        }
+        wfCanvas.addEventListener('pointerup', handleWfPointerUp);
+        wfCanvas.addEventListener('pointercancel', handleWfPointerUp);
+
+        wfCanvas.addEventListener('wheel', (e) => {
+          if (!wfIsOpen) return;
+          e.preventDefault();
+          const factor = e.deltaY > 0 ? 0.92 : 1.08;
+          wfZoom = Math.max(0.6, Math.min(2.3, wfZoom * factor));
+        }, { passive: false });
+      }
+
+      // 「視角 1–4」按鈕事件綁定（讀取集中式 VIEW_PRESETS_1_TO_4 角度與顏色設定並平滑轉動）
+      VIEW_PRESETS_1_TO_4.forEach((preset) => {
+        const btn = wfViewBtnMap.get(preset.id);
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          playPopSound();
+          animateWireframeTo(preset.yaw, preset.pitch, preset.durationMs, preset.id);
+        });
+      });
+
+      // 左下角「返回第七頁」按鈕（平滑淡出第八頁並返回第七頁，背景音樂持續不中斷）
+      if (wfBackP7Btn) {
+        wfBackP7Btn.addEventListener('click', () => {
+          playPopSound();
+          if (!creditsIsOpen) {
+            openCreditsPage();
+          }
+          closeWireframePage();
+        });
+      }
+
+      // 返回第一頁並完整保留當次工作階段已解鎖的所有成就（不重新載入頁面、不重複彈出「歐皇運氣」）
+      function returnToPage1PreservingAchievements() {
+        clearTimeout(wfWitnessTimer);
+        closeWitnessAchModal(true);
+        if (typeof closeGlobalAchievementsModal === 'function') {
+          closeGlobalAchievementsModal();
+        }
+        closeQuickJumpModal();
+        closeOpeningLuckModal(true);
+
+        // 先停止所有頁面背景音樂，確保返回第一頁安靜乾淨
+        stopCreditsBgmImmediate(true);
+        stopG2048BgmWithFadeOut(80);
+        stopMemoryBgmWithFadeOut();
+
+        // 依序關閉第 8、7、6、5、4 頁（不重啟任何上一頁 BGM）
+        closeWireframePage();
+        if (creditsIsOpen) {
+          stopCreditsAutoScroll();
+          resetCreditsFinaleReveal();
+          creditsReachedEnd = false;
+          pauseCreditVideos();
+          creditsIsOpen = false;
+          pageCreditsEl.classList.remove('is-open');
+          pageCreditsEl.setAttribute('aria-hidden', 'true');
+        }
+        if (memoryIsOpen) {
+          closeMemoryPage();
+        }
+        if (voicesIsOpen) {
+          closeVoicesPage();
+        }
+        if (g2048IsOpen) {
+          closeThanksPage();
+        }
+
+        // 恢復第一頁禮物盒介面（保留 globalAchUnlocked，並鎖定 openingLuckAbsorbed 避免重複彈出「歐皇運氣」）
+        hasOpenedGift = false;
+        openingLuckAbsorbed = true;
+        if (candleFlame) candleFlame.classList.remove('is-blown');
+        if (giftLid) giftLid.classList.remove('is-opened');
+        if (entranceOverlay) {
+          entranceOverlay.classList.remove('is-hiding');
+          entranceOverlay.style.display = '';
+          entranceOverlay.setAttribute('aria-hidden', 'false');
+        }
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+        document.body.classList.add('entrance-locked');
+        try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (_) {}
+      }
+
+      // 左下角「睇多次呢個網站」按鈕
+      if (wfReplaySiteBtn) {
+        wfReplaySiteBtn.addEventListener('click', () => {
+          playPopSound();
+          returnToPage1PreservingAchievements();
+        });
+      }
+
+      // 第八頁點擊手勢亦可解鎖背景音樂播放（例如由第一頁測試面板直跳第八頁時）
+      if (pageWireframeEl) {
+        pageWireframeEl.addEventListener('pointerdown', tryUnlockCreditsBgmOnGesture, { passive: true });
+      }
+
+      function openWireframePage() {
+        wfIsOpen = true;
+        wfYawDeg = 0;
+        wfPitchDeg = 0;
+        wfZoom = 1.0;
+        wfTween = null;
+        wfVelYaw = 0;
+        wfVelPitch = 0;
+        wfCaptionAlpha = 0;
+        applyCaptionPresetContent(VIEW_PRESETS_1_TO_4[0]);
+        pageWireframeEl.classList.add('is-open');
+        pageWireframeEl.setAttribute('aria-hidden', 'false');
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+        resizeWireframeCanvas();
+        syncWireframeButtons();
+
+        // 保留第七頁背景音樂連續播放（若已在播放絕不中斷或重載；若從測試面板直跳且未靜音則平滑淡入）
+        if (creditsBgm && creditsBgm.paused && !creditsBgmUserMuted) {
+          startCreditsBgmWithFadeIn(false);
+        } else {
+          syncCreditsBgmButton();
+        }
+
+        wfLastTs = 0;
+        if (!wfRafId) {
+          wfRafId = requestAnimationFrame(drawWireframeFrame);
+        }
+      }
+
+      function closeWireframePage() {
+        if (!wfIsOpen) return;
+        wfIsOpen = false;
+        clearTimeout(wfWitnessTimer);
+        if (wfRafId) {
+          cancelAnimationFrame(wfRafId);
+          wfRafId = null;
+        }
+        pageWireframeEl.classList.remove('is-open');
+        pageWireframeEl.setAttribute('aria-hidden', 'true');
+        if (!creditsIsOpen && !g2048IsOpen && !voicesIsOpen && !memoryIsOpen) {
+          document.documentElement.style.overflow = '';
+          document.body.style.overflow = '';
+        }
+      }
+
+      window.addEventListener('resize', () => {
+        if (wfIsOpen) resizeWireframeCanvas();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (wfWitnessModalOpen) {
+            e.preventDefault();
+            closeWitnessAchModal(false);
+          } else if (wfIsOpen) {
+            e.preventDefault();
+            closeWireframePage();
+          }
+        }
+      });
     })();
   </script>
 </body>
